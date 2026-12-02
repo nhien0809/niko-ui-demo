@@ -3,6 +3,7 @@
 Bản thử giao diện (web) cho ứng dụng Niko: căn phòng 3D nhỏ với chú mèo tam thể Niko.
 
 - Nhấn giữ trên sàn: Niko chạy lại chỗ bạn.
+- Nhấn giữ vào giường: Niko nhảy lên giường ngủ. Nhấn giữ vào cửa sổ: Niko nhảy lên bàn ngắm trời.
 - Chạm vào Niko: mở khung trò chuyện.
 - Thỉnh thoảng Niko nhảy lên giường cuộn tròn ngủ.
 - Cài đặt → Chế độ hiển thị: xem căn phòng buổi tối.

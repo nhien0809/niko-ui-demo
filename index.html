@@ -202,7 +202,7 @@ textarea{width:100%;min-height:64px;border-radius:14px;border:2px solid var(--ed
     <p>Bản thử giao diện mới cho ứng dụng Niko. Mọi thứ diễn ra trong một căn phòng nhỏ có chú mèo tam thể.</p>
     <ul>
       <li>Niko tự đi lại trong phòng, thỉnh thoảng nhảy lên giường cuộn tròn ngủ.</li>
-      <li><b>Nhấn giữ</b> bất kỳ đâu trên sàn: Niko chạy lại chỗ bạn.</li>
+      <li><b>Nhấn giữ</b> bất kỳ đâu trên sàn: Niko chạy lại chỗ bạn. Giữ vào giường thì Niko nhảy lên ngủ, giữ vào cửa sổ thì Niko nhảy lên bàn ngắm trời.</li>
       <li><b>Chạm vào Niko</b> để mở khung trò chuyện.</li>
       <li>Cài đặt → Chế độ hiển thị để xem căn phòng buổi tối.</li>
       <li>Khi Niko đi vào góc phòng đang khuất, khung hình trượt theo.</li>
@@ -651,6 +651,15 @@ function comeTo(x, y) {
     cat.mode = 'wander'; cat.timer = 4.5;
   });
 }
+// Hold on the bed or the window: Niko runs over and hops up (a nap on the bed, a look out of the window).
+function perchAt(name) {
+  const [x, y] = G.spots[name];
+  cat.mode = 'come';
+  goTo(x, y, true, () => {
+    cat.dir = 1; setPose(name === 'bed' ? 'sleep' : 'sit'); popFloat('#heart');
+    cat.mode = 'wander'; cat.timer = name === 'bed' ? rr(10, 16) : rr(7, 11);
+  });
+}
 function happy(ms) {
   parts.happy.style.display = ''; parts.eyes.style.display = 'none';
   setTimeout(() => { parts.happy.style.display = 'none'; parts.eyes.style.display = ''; }, ms);
@@ -1058,6 +1067,8 @@ phone.addEventListener('pointerdown', e => {
   press.timer = setTimeout(() => {
     press.fired = true;
     gsap.to(ring, { scale: 1.5, opacity: 0, duration: .35 });
+    const spot = G.spotAt ? G.spotAt(sx, sy) : null;
+    if (spot) { perchAt(spot); return; }
     const [wx, wy] = G.s2w(sx, sy);
     comeTo(wx, G === flat ? wy + 10 : wy);
   }, onCat ? 600 : 380);
@@ -1159,7 +1170,7 @@ function boot() {
 boot();
 }
 </script>
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<script src="vendor/three.min.js"></script>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<script src="vendor/three.min.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
 <script>
 // Plain script (global THREE, r147 UMD) so it runs in any viewer without import maps.
@@ -1369,55 +1380,91 @@ try {
   const bedHit = rc.intersectObjects(room.bedMeshes, false)[0];
   const bedTop = bedHit ? bedHit.point.y : 150;
 
-  /* ----- camera: one fixed, flat (orthographic) cross-section view looking at the back wall ----- */
+  /* ----- camera: a flat (orthographic) cross-section view looking at the back wall ----- */
   const pitch = -.26;   // a little from above so the floor reads as a strip Niko walks on
-  const dir = new THREE.Vector3(0, Math.sin(pitch), -Math.cos(pitch)).normalize();
   const T = new THREE.Vector3(-30, 270, -30);
-  camera.position.copy(T).addScaledVector(dir, -3000); camera.lookAt(T); camera.updateMatrixWorld();
-  const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
-  const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
-  const tv = new THREE.Vector3();
+  const dir = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3();
+  const tv = new THREE.Vector3(), fv = new THREE.Vector3();
+  // yaw 0 looks straight at the back wall; a positive yaw turns toward the left wall
+  function orient(yaw) {
+    dir.set(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)).normalize();
+    camera.position.copy(T).addScaledVector(dir, -3000); camera.lookAt(T); camera.updateMatrixWorld();
+    right.setFromMatrixColumn(camera.matrixWorld, 0); up.setFromMatrixColumn(camera.matrixWorld, 1);
+  }
   // the room's inner box (inside faces of the walls and floor)
   const BOX = [];
   for (const x of [-300, 300]) for (const y of [0, 600]) for (const z of [-300, 300]) BOX.push(new THREE.Vector3(x, y, z));
-  // One view: ~80% of the room's width, floor resting above the dock. The camera only slides sideways,
-  // following Niko when it heads for a corner that is out of frame (e.g. the bed on the left).
-  const view = { k: 1, cb: 0, lo: 0, hi: 0, ca: null, W: 1 };
+  // While Niko naps on the bed the view slides left and turns a little, so the sunny window
+  // in the left wall comes into sight; otherwise it looks straight on.
+  const BED_YAW = .5;
+  // One view: ~80% of the room's width, floor resting above the dock. The camera slides sideways,
+  // following Niko when it heads for a corner that is out of frame.
+  const view = { k: 1, cb: 0, lo: 0, hi: 0, ca: null, W: 1, H: 1, yaw: 0 };
   function placeCam() {
     camera.position.set(0, 0, 0).addScaledVector(right, view.ca).addScaledVector(up, view.cb).addScaledVector(dir, -3000 + T.dot(dir));
     camera.updateMatrixWorld();
   }
-  function frameRoom(W, H) {
-    let r0 = 1e9, r1 = -1e9, u0 = 1e9, u1 = -1e9;
-    for (const v of BOX) { const a = v.dot(right), b = v.dot(up); r0 = Math.min(r0, a); r1 = Math.max(r1, a); u0 = Math.min(u0, b); u1 = Math.max(u1, b); }
-    const k = (r1 - r0) * .8 / W, vw = W * k;
-    view.k = k; view.W = W;
+  function bounds() {
+    let r0 = 1e9, r1 = -1e9, u0 = 1e9;
+    for (const v of BOX) { const a = v.dot(right), b = v.dot(up); r0 = Math.min(r0, a); r1 = Math.max(r1, a); u0 = Math.min(u0, b); }
+    return [r0, r1, u0];
+  }
+  // pan limits and height for the current yaw, keeping the zoom
+  function fit() {
+    const [r0, r1, u0] = bounds(), vw = view.W * view.k;
     view.lo = r0 + vw / 2; view.hi = r1 - vw / 2;
-    view.cb = u0 + (H / 2 - 100) * k;   // floor front edge sits 100px above the bottom
+    view.cb = u0 + (view.H / 2 - 100) * view.k;   // floor front edge sits 100px above the bottom
+  }
+  function frameRoom(W, H) {
+    view.W = W; view.H = H;
+    orient(0); const [r0, r1] = bounds();
+    view.k = (r1 - r0) * .8 / W;
+    orient(view.yaw); fit();
     if (view.ca === null) view.ca = view.lo + (view.hi - view.lo) * .56;
     view.ca = Math.min(Math.max(view.ca, view.lo), view.hi);
-    camera.left = -vw / 2; camera.right = vw / 2; camera.top = H * k / 2; camera.bottom = -H * k / 2;
+    const vw = W * view.k;
+    camera.left = -vw / 2; camera.right = vw / 2; camera.top = H * view.k / 2; camera.bottom = -H * view.k / 2;
     camera.updateProjectionMatrix(); placeCam();
   }
-  // Slide toward Niko when it leaves the middle of the frame; dt in seconds.
-  function followCat(x, dt) {
-    const half = view.W * view.k / 2, band = half * .45;   // dead zone: middle 45% of each half
+  // Per frame: turn toward the left wall during a nap on the bed, and slide toward Niko when it
+  // leaves the middle of the frame. p = where Niko is drawn, dt in seconds.
+  function followCat(p, bedView, dt) {
+    let moved = false;
+    const wantYaw = bedView ? BED_YAW : 0;
+    if (view.yaw !== wantYaw) {
+      // keep the same world point in the middle of the screen while turning
+      fv.set(0, 0, 0).addScaledVector(right, view.ca).addScaledVector(up, view.cb);
+      view.yaw += (wantYaw - view.yaw) * Math.min(1, dt * 1.6);
+      if (Math.abs(wantYaw - view.yaw) < 2e-3) view.yaw = wantYaw;
+      orient(view.yaw); fit(); view.ca = fv.dot(right); moved = true;
+    }
+    const x = p.dot(right), band = view.W * view.k / 2 * .45;   // dead zone: middle 45% of each half
     let target = view.ca;
-    if (x < view.ca - band) target = x + band; else if (x > view.ca + band) target = x - band;
+    if (bedView) target = view.lo;
+    else if (x < view.ca - band) target = x + band; else if (x > view.ca + band) target = x - band;
     target = Math.min(Math.max(target, view.lo), view.hi);
     const d = target - view.ca;
-    if (Math.abs(d) < .05) return;
-    view.ca += d * Math.min(1, dt * 2.2);
-    placeCam();
+    if (Math.abs(d) >= .05) { view.ca += d * Math.min(1, dt * 2.2); moved = true; }
+    if (moved) placeCam();
   }
 
-  /* ----- where Niko is drawn: logical floor spot plus the hop onto the bed ----- */
-  const perch = { p: 0, on: false };
-  const catPos = (out = new THREE.Vector3()) => {
-    const c = N.cat, p = perch.p, onBed = Math.hypot(c.x - R3.BED.stand[0], c.y - R3.BED.stand[1]) < 8 ? 1 : 0;
-    const q = p * onBed;
-    return out.set(c.x + (R3.BED.lie[0] - R3.BED.stand[0]) * q, bedTop * q + Math.sin(Math.PI * q) * 30 * (perch.hop ? 1 : 0), c.y + (R3.BED.lie[1] - R3.BED.stand[1]) * q);
+  /* ----- where Niko is drawn: logical floor spot plus a hop up onto the bed or the desk by the window ----- */
+  // stand: floor spot Niko walks to; top: where it ends up; pose: what it is doing there
+  const SPOTS = {
+    bed: { stand: R3.BED.stand, top: [R3.BED.lie[0], bedTop, R3.BED.lie[1]], pose: "sleep" },
+    win: { stand: [-76, -100], top: [-92, 181, -238], pose: "sit" },
   };
+  const perch = { p: 0, on: null, spot: null, hop: false };
+  const catPos = (out = new THREE.Vector3()) => {
+    const c = N.cat, p = perch.p, s = perch.spot;
+    out.set(c.x, 0, c.y);
+    if (!s || p <= 0) return out;
+    out.x += (s.top[0] - out.x) * p; out.y = s.top[1] * p + Math.sin(Math.PI * p) * 45 * (perch.hop ? 1 : 0); out.z += (s.top[2] - out.z) * p;
+    return out;
+  };
+  // Window hit: the window frame, its shutter, or the open pane between them on the back wall.
+  const winMeshes = [];
+  room.root.traverse(o => { if (o.isMesh && /window|shutter/.test(o.parent.name + o.name)) winMeshes.push(o); });
 
   // Floor cells Niko may use: not under the bottom bar.
   let reach = null;
@@ -1476,6 +1523,17 @@ try {
     const t = -o.y / d.y;
     return [o.x + d.x * t, o.z + d.z * t];
   }
+  // Which perch (bed or window) is under the screen point, if any?
+  function spotAt(sx, sy) {
+    const [W, H] = N.size();
+    ray.setFromCamera({ x: sx / W * 2 - 1, y: 1 - sy / H * 2 }, camera);
+    if (ray.intersectObjects(room.bedMeshes, false).length) return "bed";
+    if (ray.intersectObjects(winMeshes, false).length) return "win";
+    // the open pane: where the ray meets the back wall plane
+    const o = ray.ray.origin, d = ray.ray.direction;
+    if (d.z < -1e-3) { const t = (-300 - o.z) / d.z, x = o.x + d.x * t, y = o.y + d.y * t; if (x > -185 && x < -15 && y > 205 && y < 500) return "win"; }
+    return null;
+  }
   function head() {
     const p = catPos(), sleep = N.cat.pose === 'sleep';
     p.y += sleep ? R3.CAT_H * .7 : R3.CAT_H * 1.05;
@@ -1532,7 +1590,7 @@ try {
   window.__room3d = { camera, scene, get reach() { return reach; } };
   N.setRoom({
     clamp: clamp3, route: R3.route, wander, bed: R3.BED.stand, outing: [250, 150], speed: .6, start: clamp3(120, 120),
-    w2s, s2w, head, cam() {}, chatSpot, theme, gift: giftPop,
+    w2s, s2w, spotAt, spots: { bed: SPOTS.bed.stand, win: SPOTS.win.stand }, head, cam() {}, chatSpot, theme, gift: giftPop,
     layout() { N.flat.layout(); resize(); }
   });
 
@@ -1554,17 +1612,20 @@ try {
       lastPose = pose;
       if (!reduce) gsap.fromTo(squash, { v: .88 }, { v: 1, duration: .4, ease: 'back.out(3)' });
     }
-    // hop onto the blanket to sleep, hop back down when waking
-    const wantBed = pose === 'sleep' && Math.hypot(c.x - R3.BED.stand[0], c.y - R3.BED.stand[1]) < 8;
-    if (wantBed !== perch.on) {
-      perch.on = wantBed; perch.hop = true;
-      gsap.to(perch, { p: wantBed ? 1 : 0, duration: reduce ? .01 : .55, ease: 'power1.inOut', onComplete: () => perch.hop = false });
+    // hop up onto the blanket (sleep) or the desk by the window (sit), hop back down when leaving
+    let want = null;
+    if (!c.moving) for (const k in SPOTS) { const s = SPOTS[k]; if (pose === (s.pose === "sit" ? "idle" : s.pose) && Math.hypot(c.x - s.stand[0], c.y - s.stand[1]) < 8) want = k; }
+    if (want !== perch.on) {
+      perch.on = want; perch.hop = true;
+      if (want) perch.spot = SPOTS[want];
+      gsap.killTweensOf(perch);
+      gsap.to(perch, { p: want ? 1 : 0, duration: reduce ? .01 : .6, ease: "power1.inOut", onComplete: () => perch.hop = false });
     }
     const p = catPos();
     const now = performance.now();
-    followCat(p.x, Math.min(.1, (now - (frame.t || now)) / 1000)); frame.t = now;
+    followCat(p, perch.on === 'bed' && perch.p > .6, Math.min(.1, (now - (frame.t || now)) / 1000)); frame.t = now;
     const toCam = Math.atan2(camera.position.x - p.x, camera.position.z - p.z);
-    const target = pose === 'walk' ? c.heading : pose === 'sleep' ? toCam + .9 : toCam;
+    const target = pose === 'walk' ? c.heading : pose === 'sleep' ? toCam + .9 : perch.on === 'win' ? Math.PI : toCam;   // at the window: look out
     yaw3 += angTo(yaw3, target) * (pose === 'walk' ? .2 : .08);
     cat.holder.position.copy(p);
     cat.holder.rotation.y = yaw3;
