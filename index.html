@@ -1170,7 +1170,7 @@ function boot() {
 boot();
 }
 </script>
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<script src="vendor/three.min.js"></script>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<script src="vendor/three.min.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
 <script>
 // Plain script (global THREE, r147 UMD) so it runs in any viewer without import maps.
@@ -1223,7 +1223,7 @@ window.NikoRoom3D = (() => {
       const src = o.material;
       if (/ray/.test(src.name)) {
         // the sunbeam through the window: soft additive light, daytime only
-        o.material = new THREE.MeshBasicMaterial({ map: src.map, color: 0xfff1d0, transparent: true, opacity: .38, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+        o.material = new THREE.MeshBasicMaterial({ map: src.map, color: 0xfff1d0, transparent: true, opacity: .2, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
         o.renderOrder = 2; ray = o;
         return;
       }
@@ -1465,6 +1465,14 @@ try {
   // Window hit: the window frame, its shutter, or the open pane between them on the back wall.
   const winMeshes = [];
   room.root.traverse(o => { if (o.isMesh && /window|shutter/.test(o.parent.name + o.name)) winMeshes.push(o); });
+  // The windows and blinds glare in the baked texture: give them their own, dimmer copy of the material.
+  if (winMeshes.length) {
+    const dim = winMeshes[0].material.clone();
+    dim.userData.dim = { color: 0xd9d2c4, ei: .38 };
+    dim.color.set(dim.userData.dim.color); dim.emissiveIntensity = dim.userData.dim.ei;
+    winMeshes.forEach(o => o.material = dim);
+    room.mats.push(dim);
+  }
 
   // Floor cells Niko may use: not under the bottom bar.
   let reach = null;
@@ -1571,7 +1579,7 @@ try {
     sun.color.set(dark ? 0xa9c2ff : 0xfff1dc); sun.intensity = dark ? .18 : .5;
     lamp.intensity = dark ? 1.5 : 0;
     capMat.color.set(dark ? 0x3a4466 : 0xeadcc4);
-    room.mats.forEach(m => { m.color.set(dark ? 0x7480b0 : 0xffffff); m.emissive.set(dark ? 0x26305a : 0xffffff); m.emissiveIntensity = dark ? .3 : .7; });
+    room.mats.forEach(m => { const d = m.userData.dim || {}; m.color.set(dark ? 0x7480b0 : d.color || 0xffffff); m.emissive.set(dark ? 0x26305a : 0xffffff); m.emissiveIntensity = dark ? .3 : d.ei || .7; });
     if (room.ray) room.ray.visible = !dark;
     cat.skin.material.color.set(dark ? 0xc4cbe6 : 0xffffff);
   }
