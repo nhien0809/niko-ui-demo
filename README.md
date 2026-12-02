@@ -1,14 +1,19 @@
 # Niko - bản thử giao diện "Phòng của Niko"
 
-Bản thử giao diện (web) cho ứng dụng Niko: căn phòng vẽ tay với chú mèo tam thể 3D.
+Bản thử giao diện (web) cho ứng dụng Niko: căn phòng 3D nhỏ với chú mèo tam thể Niko.
 
 - Nhấn giữ trên sàn: Niko chạy lại chỗ bạn.
 - Chạm vào Niko: mở khung trò chuyện.
+- Thỉnh thoảng Niko nhảy lên giường cuộn tròn ngủ.
 - Cài đặt → Chế độ hiển thị: xem căn phòng buổi tối.
+- Trên điện thoại, xoay ngang để ngắm trọn căn phòng.
+
+Nếu máy không hiển thị được 3D (WebGL), trang tự dùng căn phòng vẽ tay.
 
 Số liệu và câu trả lời trong bản thử là dữ liệu mẫu, chưa nối với AI.
 
 ## Ghi công
 
-- Mô hình mèo 3D dựa trên ["Chonky Cat Trio"](https://sketchfab.com/3d-models/chonky-cat-trio-d9a2d94179384803af7456d633283496) của [Kanna-Nakajima](https://sketchfab.com/Kanna-nakajima), giấy phép [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/).
+- Căn phòng 3D dựa trên ["Tiny Isometric Room"](https://sketchfab.com/3d-models/tiny-isometric-room-6db0b351424141099e30834c6115f40a) của [3DECraft](https://sketchfab.com/3DECraft), giấy phép [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/). Đã giảm kích thước ảnh, gộp bóng đổ vào màu và bỏ bớt lớp ảnh phụ để chạy nhẹ trên điện thoại. Giấy phép gốc: `assets/LICENSE-tiny-isometric-room.txt`.
+- Mèo 3D dựa trên ["Cats - Rigged and Posed"](https://sketchfab.com/3d-models/cats-rigged-and-posed-f38f91b5fa7b43968b8c45d5160b0268) của [Bunnyyyy](https://sketchfab.com/bunnylovesu), giấy phép [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/). Chỉ giữ lại một chú mèo tam thể, chuyển chất liệu và giảm dung lượng ảnh. Giấy phép gốc: `assets/LICENSE-cats-rigged-and-posed.txt`.
 - [three.js](https://threejs.org) (MIT) và [GSAP](https://gsap.com) (giấy phép GreenSock tiêu chuẩn).

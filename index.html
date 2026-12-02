@@ -13,7 +13,7 @@
 <style>
 /* VOICE everyday, tender and calm: a cozy room a person can return to
    IDEA a slice-of-life game: title menu card over a painted room, the cat lives there
-   PICTURE hand-built SVG room (window, sheer curtains, bookshelf, fan, beds, rug) + rigged calico cat
+   PICTURE 3D room (three.js, baked light) + rigged calico cat; the hand-built SVG room stays as the fallback
    COLOUR room blues and leaf greens, cream paper cards, sage selection pill, navy ink, coral only for SOS
    TYPE Baloo 2 (display, menu) + Nunito (text), both with Vietnamese glyphs
    LAYOUT phone: room fills the screen, cards float over the wall, the floor stays clear for the cat */
@@ -49,7 +49,10 @@ html.full #phone[data-orient=land]{--top:calc(env(safe-area-inset-top,0px) + 10p
 .statusbar svg{height:12px}
 
 #world,#worldFg{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;pointer-events:none}
-#cat3d{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#cat3d{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
+/* 3D room loaded: the canvas draws room, light and Niko; the painted layers stay only as a fallback */
+#phone.room3d #nightTint{display:none}
+#phone.room3d.ready #world,#phone.room3d.ready #worldFg{display:none}
 #world svg,#worldFg svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 #nightTint{position:absolute;inset:0;background:#0f1c38;opacity:0;pointer-events:none}
 #phone[data-ui=dark] #nightTint{opacity:.46}
@@ -221,13 +224,13 @@ textarea{width:100%;min-height:64px;border-radius:14px;border:2px solid var(--ed
     <h1>Phòng của Niko</h1>
     <p>Bản thử giao diện mới cho ứng dụng Niko. Mọi thứ diễn ra trong một căn phòng nhỏ có chú mèo tam thể.</p>
     <ul>
-      <li>Niko tự đi lại trong phòng, thỉnh thoảng cuộn tròn ngủ trên đệm.</li>
+      <li>Niko tự đi lại trong phòng, thỉnh thoảng nhảy lên giường cuộn tròn ngủ.</li>
       <li><b>Nhấn giữ</b> bất kỳ đâu trên sàn: Niko chạy lại chỗ bạn.</li>
       <li><b>Chạm vào Niko</b> để mở khung trò chuyện.</li>
       <li>Cài đặt → Chế độ hiển thị để xem căn phòng buổi tối.</li>
       <li>Trên điện thoại, xoay ngang để ngắm trọn căn phòng.</li>
     </ul>
-    <small>Số liệu, lịch sử và câu trả lời của Niko trong bản thử đều là dữ liệu mẫu. Mô hình mèo 3D: “Chonky Cat Trio” của Kanna-Nakajima (CC BY 4.0).</small>
+    <small>Số liệu, lịch sử và câu trả lời của Niko trong bản thử đều là dữ liệu mẫu. Căn phòng 3D: “Tiny Isometric Room” của 3DECraft; mèo 3D: “Cats - Rigged and Posed” của Bunnyyyy (đều CC BY 4.0).</small>
     <button class="aboutBtn" id="orientBtn" type="button">Xem kiểu quay ngang</button>
   </aside>
 
@@ -349,7 +352,7 @@ textarea{width:100%;min-height:64px;border-radius:14px;border:2px solid var(--ed
       <button class="sosrow" data-open="sos">Cần hỗ trợ ngay</button>
       <div class="block list"><button data-proto>Đăng xuất<span class="v">›</span></button><button class="danger" data-proto>Xóa tài khoản<span class="v">›</span></button></div>
       <p class="small" style="text-align:center">Phiên bản 0.1 · <span class="nm">Niko</span> là nhân vật AI, không phải người thật.</p>
-      <p class="small" style="text-align:center">Mô hình mèo 3D dựa trên <a href="https://sketchfab.com/3d-models/chonky-cat-trio-d9a2d94179384803af7456d633283496" style="color:inherit">“Chonky Cat Trio”</a> của <a href="https://sketchfab.com/Kanna-nakajima" style="color:inherit">Kanna-Nakajima</a>, giấy phép <a href="http://creativecommons.org/licenses/by/4.0/" style="color:inherit">CC BY 4.0</a>.</p>
+      <p class="small" style="text-align:center">Căn phòng 3D dựa trên <a href="https://sketchfab.com/3d-models/tiny-isometric-room-6db0b351424141099e30834c6115f40a" style="color:inherit">“Tiny Isometric Room”</a> của <a href="https://sketchfab.com/3DECraft" style="color:inherit">3DECraft</a>; mèo 3D dựa trên <a href="https://sketchfab.com/3d-models/cats-rigged-and-posed-f38f91b5fa7b43968b8c45d5160b0268" style="color:inherit">“Cats - Rigged and Posed”</a> của <a href="https://sketchfab.com/bunnylovesu" style="color:inherit">Bunnyyyy</a>. Cả hai theo giấy phép <a href="http://creativecommons.org/licenses/by/4.0/" style="color:inherit">CC BY 4.0</a>, đã được giảm dung lượng và chỉnh cho bản thử.</p>
     </div></div></section>
 
     <!-- chat -->
@@ -632,7 +635,7 @@ function buildCat() {
 
 /* ---------------- Cat behaviour ---------------- */
 const CUSHION = [600, 744];
-const cat = { x: 470, y: 770, dir: 1, pose: 'walk', moving: false, run: false, tx: 0, ty: 0, phase: 0, cb: null, mode: 'wander', timer: 1.2, t: 0, n: 0 };
+const cat = { x: 470, y: 770, dir: 1, heading: 0, pose: 'walk', moving: false, run: false, tx: 0, ty: 0, route: null, phase: 0, cb: null, mode: 'wander', timer: 1.2, t: 0, n: 0 };
 let catG, parts = {};
 function clampWalk(x, y) {
   y = Math.min(Math.max(y, 712), state.mode === 'title' ? 980 : 930);
@@ -656,15 +659,18 @@ function setPose(p) {
   $('#zzz').style.opacity = 0;
 }
 function goTo(x, y, run, cb) {
-  [cat.tx, cat.ty] = clampWalk(x, y);
+  const [fx, fy] = G.clamp(x, y);
+  cat.route = G.route ? G.route(cat.x, cat.y, fx, fy) : [[fx, fy]];
+  [cat.tx, cat.ty] = cat.route.shift();
   cat.run = run; cat.moving = true; cat.cb = cb; setPose('walk');
 }
 function nextWander() {
   cat.n++;
   if (cat.n % 4 === 0) {
-    goTo(CUSHION[0], CUSHION[1], false, () => { cat.dir = 1; setPose('sleep'); cat.timer = rr(10, 16); });
+    goTo(G.bed[0], G.bed[1], false, () => { cat.dir = 1; setPose('sleep'); cat.timer = rr(10, 16); });
   } else {
-    goTo(rr(300, 880), rr(715, 920), false, () => { setPose('sit'); cat.timer = rr(2.5, 5); });
+    const [x, y] = G.wander();
+    goTo(x, y, false, () => { setPose('sit'); cat.timer = rr(2.5, 5); });
   }
 }
 function comeTo(x, y) {
@@ -716,14 +722,19 @@ function renderCat() {
 function updateCat(dt) {
   cat.t += dt;
   if (cat.moving) {
-    const dx = cat.tx - cat.x, dy = cat.ty - cat.y, d = Math.hypot(dx, dy), v = cat.run ? 330 : 82;
+    const dx = cat.tx - cat.x, dy = cat.ty - cat.y, d = Math.hypot(dx, dy), v = (cat.run ? 330 : 82) * G.speed;
     if (d <= v * dt || d < 1) {
-      cat.x = cat.tx; cat.y = cat.ty; cat.moving = false;
-      const cb = cat.cb; cat.cb = null; if (cb) cb(); else setPose('sit');
+      cat.x = cat.tx; cat.y = cat.ty;
+      if (cat.route && cat.route.length) { [cat.tx, cat.ty] = cat.route.shift(); }
+      else {
+        cat.moving = false;
+        const cb = cat.cb; cat.cb = null; if (cb) cb(); else setPose('sit');
+      }
     } else {
       cat.x += dx / d * v * dt; cat.y += dy / d * v * dt;
       if (Math.abs(dx) > 4) cat.dir = dx > 0 ? 1 : -1;
-      cat.phase += v * dt / (cat.run ? 30 : 24);
+      cat.heading = Math.atan2(dx, dy);
+      cat.phase += v * dt / ((cat.run ? 30 : 24) * G.speed);
     }
   } else if (cat.mode === 'wander' && cat.timer > 0) {
     cat.timer -= dt;
@@ -760,15 +771,22 @@ function headScreen() {
   const s = scaleAt(cat.y), hy = cat.pose === 'sleep' ? 80 : 160;
   return worldToScreen(cat.x + cat.dir * (cat.pose === 'sleep' ? 70 : 20) * s, cat.y - hy * s);
 }
+// Room adapter: the painted SVG room by default; the 3D room module swaps in its own geometry,
+// camera and walk area through window.__niko.setRoom (cat.x / cat.y then mean floor X / Z).
+const flat = {
+  clamp: clampWalk, wander: () => [rr(300, 880), rr(715, 920)], bed: CUSHION, outing: [860, 720], speed: 1,
+  w2s: worldToScreen, s2w: screenToWorld, head: headScreen, cam: updateCam, layout, theme() {}, gift: null
+};
+let G = flat;
 function popFloat(sel) {
-  const el = $(sel), [x, y] = headScreen();
+  const el = $(sel), [x, y] = G.head();
   gsap.killTweensOf(el);
   gsap.fromTo(el, { x: x - 8, y: y - 10, opacity: 0, scale: .4 }, { y: y - 52, opacity: 1, scale: 1, duration: .5, ease: 'back.out(2)' });
   gsap.to(el, { opacity: 0, y: y - 80, delay: 1.1, duration: .6 });
 }
 function sleepZ() {
   if (cat.pose !== 'sleep') return;
-  const el = $('#zzz'), [x, y] = headScreen();
+  const el = $('#zzz'), [x, y] = G.head();
   gsap.fromTo(el, { x: x, y: y, opacity: 0 }, { x: x + 14, y: y - 46, opacity: .95, duration: 1.4, ease: 'sine.out', onComplete: () => gsap.to(el, { opacity: 0, duration: .5 }) });
 }
 
@@ -785,6 +803,7 @@ function applyTheme() {
   $('#nightSky').style.display = dark ? '' : 'none';
   ['#dapFloor', '#dapWall'].forEach(s => $(s).style.display = dark ? 'none' : '');
   $('#moonPatch').style.display = dark ? '' : 'none';
+  G.theme(dark);
   updateContext(dark);
 }
 function updateContext(dark) {
@@ -887,7 +906,7 @@ $('#noteMini').addEventListener('click', () => {
 });
 $('#noteYes').addEventListener('click', () => {
   if (phone.dataset.ui === 'dark') openBreathe();
-  else { toast('Mình đợi bạn về nhé. Khi về, ghé lại kể mình nghe.'); goTo(860, 720, false, () => { setPose('sit'); happy(1500); }); }
+  else { toast('Mình đợi bạn về nhé. Khi về, ghé lại kể mình nghe.'); goTo(G.outing[0], G.outing[1], false, () => { setPose('sit'); happy(1500); }); }
 });
 
 /* ---------------- Record ---------------- */
@@ -911,7 +930,8 @@ $('#saveMood').addEventListener('click', () => {
   goTab('room');
   toast('Cảm ơn bạn đã ghi lại. Mình luôn ở đây.');
   const g = $('#gift');
-  if (g.style.display === 'none') { g.style.display = ''; gsap.from(g, { scale: 0, svgOrigin: '880 350', duration: .7, delay: .5, ease: 'back.out(2.5)' }); }
+  if (G.gift) G.gift();
+  else if (g.style.display === 'none') { g.style.display = ''; gsap.from(g, { scale: 0, svgOrigin: '880 350', duration: .7, delay: .5, ease: 'back.out(2.5)' }); }
   setTimeout(() => { if (cat.pose !== 'walk') { setPose('sit'); happy(1800); popFloat('#heart'); } }, 600);
   mood = -1; $$('.mood').forEach(m => m.classList.remove('on')); $('#saveMood').disabled = true; $('#moodNote').value = '';
 });
@@ -972,6 +992,8 @@ function openChat() {
   if (sheets[state.tab]) goTab('room');
   cat.mode = 'chat'; cat.moving = false; cat.cb = null;
   cat.dir = 1; setPose('sit'); happy(900);
+  // fixed 3D overview: Niko trots to the spot the chat panel doesn't cover
+  if (G.chatSpot) { const [x, y] = G.chatSpot(); goTo(x, y, true, () => { setPose('sit'); happy(900); }); }
   cam.chat = true;
   gsap.to(cam, { z: 1.9, duration: 1.1, ease: 'power2.inOut' });
   gsap.to('#hud,#dock', { autoAlpha: 0, duration: .25 });
@@ -1096,8 +1118,8 @@ phone.addEventListener('pointerdown', e => {
   press.timer = setTimeout(() => {
     press.fired = true;
     gsap.to(ring, { scale: 1.5, opacity: 0, duration: .35 });
-    const [wx, wy] = screenToWorld(sx, sy);
-    comeTo(wx, wy + 10);
+    const [wx, wy] = G.s2w(sx, sy);
+    comeTo(wx, G === flat ? wy + 10 : wy);
   }, onCat ? 600 : 380);
 });
 function endPress(e, cancel) {
@@ -1146,7 +1168,26 @@ function grain() {
 }
 
 /* ---------------- Bridge for the 3D cat module ---------------- */
-window.__niko = { cat, cam, phone, toast: m => toast(m), w2s: (x, y) => worldToScreen(x, y), scaleAt: y => scaleAt(y), K: () => K, size: () => [W, H], use3D() { parts.walk.style.visibility = parts.sit.style.visibility = parts.sleep.style.visibility = 'hidden'; } };
+window.__niko = {
+  cat, cam, phone, state, flat, toast: m => toast(m), w2s: (x, y) => G.w2s(x, y), scaleAt: y => scaleAt(y), K: () => K, size: () => [W, H], rr,
+  // the 3D room took over: hide the painted room and cat, move Niko onto the new floor
+  setRoom(room) {
+    G = Object.assign({}, flat, room);
+    parts.walk.style.visibility = parts.sit.style.visibility = parts.sleep.style.visibility = 'hidden';
+    phone.classList.add('room3d');
+    cat.x = room.start[0]; cat.y = room.start[1]; cat.moving = false; cat.route = null; cat.cb = null;
+    if (cat.mode === 'wander') cat.timer = 1;
+    G.layout(); applyTheme();
+  },
+  // WebGL went away: bring the painted room and cat back
+  clearRoom() {
+    G = flat; window.__niko.rect = null;
+    parts.walk.style.visibility = parts.sit.style.visibility = parts.sleep.style.visibility = '';
+    phone.classList.remove('room3d', 'ready'); $('#cat3d').style.display = 'none';
+    cat.x = 470; cat.y = 770; cat.moving = false; cat.route = null; cat.cb = null;
+    G.layout(); applyTheme();
+  }
+};
 
 /* ---------------- Boot ---------------- */
 function boot() {
@@ -1158,10 +1199,10 @@ function boot() {
   try { const t = localStorage.getItem('niko-theme'); if (t) { state.theme = t; $$('#modes .chip').forEach(x => x.classList.toggle('on', x.dataset.mode === t)); } } catch (e) {}
   applyTheme();
   applyOrient();
-  layout();
+  G.layout();
   setTimeout(showRotHint, 1600);
-  new ResizeObserver(() => { layout(); if (state.mode === 'room') placeDockPill(true); placeMenuPill($('.mi.on'), true); }).observe(phone);
-  gsap.ticker.add((time, dms) => { const dt = Math.min(dms / 1000, .05); updateCat(dt); updateCam(dt); });
+  new ResizeObserver(() => { G.layout(); if (state.mode === 'room') placeDockPill(true); placeMenuPill($('.mi.on'), true); }).observe(phone);
+  gsap.ticker.add((time, dms) => { const dt = Math.min(dms / 1000, .05); updateCat(dt); G.cam(dt); });
   ambient();
   // intro on the title screen
   document.fonts.ready.then(() => {
@@ -1179,223 +1220,439 @@ function boot() {
 boot();
 }
 </script>
-<script src="vendor/three.min.js"></script>
+﻿﻿﻿﻿﻿﻿<script src="vendor/three.min.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
 <script>
-// Plain script (global THREE, r147 UMD) so it runs in any artifact viewer without import maps.
-window.NikoCat3D = (() => {
-  // Niko 3D cat: loads the calico cat from "Chonky Cat Trio" (Kanna-Nakajima, CC BY 4.0),
-  // skins it procedurally (the source mesh ships with a skeleton but no vertex weights)
-  // and drives the bones in code for walk / run / idle / loaf poses.
-  
-  const MESH = 'fat_cat_white1_Cat02_0';
-  const ROOT = 'Cat_root1_056';
-  // Bones that actually drive geometry. Each owns the segment from itself to its child.
-  const DRIVERS = [
-    ['spine01', 'spine02'], ['spine02', 'spine03'], ['spine03', 'neck'],
-    ['neck', 'head'], ['head', 'forhead'],
-    ['shoulder_L', 'elbow_L'], ['elbow_L', 'hand_L'], ['hand_L', 'fingies_L'],
-    ['shoulder_R', 'elbow_R'], ['elbow_R', 'hand_R'], ['hand_R', 'fingies_R'],
-    ['hip_L', 'knee_L'], ['knee_L', 'heel_L'], ['heel_L', 'toe_L'],
-    ['hip_R', 'knee_R'], ['knee_R', 'heel_R'], ['heel_R', 'toe_R'],
-    ['tail01', 'tail02'], ['tail02', 'tail03'], ['tail03', 'tail04'], ['tail04', 'tail_end'],
-  ];
-  const LIMB = /shoulder|elbow|hand|hip|knee|heel/;
-  
-  function findBone(root, prefix) {
-    let hit = null;
-    root.traverse(o => { if (!hit && o.name.startsWith(prefix + '_')) hit = o; });
-    return hit;
+// Plain script (global THREE, r147 UMD) so it runs in any viewer without import maps.
+// 3D room: "Tiny Isometric Room" by 3DECraft and the calico from "Cats - Rigged and Posed"
+// by Bunnyyyy (both CC BY 4.0). Units are centimetres, Y up. The solid walls are x = -300
+// and z = -300; the room is open towards +x / +z, which is where the camera looks in from.
+window.NikoRoom3D = (() => {
+  const IN = 300, TOP = 600, CAT_H = 62;
+  // Floor the cat may use, and round obstacles (cat radius included): pouf, slippers.
+  const WALK = { x0: -76, x1: 262, z0: -136, z1: 258 };
+  const OBST = [{ x: -40, z: -180, r: 84 }, { x: -49, z: -33, r: 50 }];
+  const BED = { stand: [-66, 70], lie: [-158, 70] };
+  const DESK = [-128, -246];
+
+  const clampRect = (x, z) => [Math.min(Math.max(x, WALK.x0), WALK.x1), Math.min(Math.max(z, WALK.z0), WALK.z1)];
+  function clampWalk(x, z) {
+    [x, z] = clampRect(x, z);
+    for (const o of OBST) {
+      const dx = x - o.x, dz = z - o.z, d = Math.hypot(dx, dz);
+      if (d < o.r) { const ux = d ? dx / d : 1, uz = d ? dz / d : 0; [x, z] = clampRect(o.x + ux * o.r, o.z + uz * o.r); }
+    }
+    return [x, z];
   }
-  function segDist(p, a, b) {
-    const ab = b.clone().sub(a), t = Math.max(0, Math.min(1, p.clone().sub(a).dot(ab) / ab.lengthSq()));
-    return p.distanceTo(a.clone().add(ab.multiplyScalar(t)));
+  // Straight line, with one side-step around each obstacle the line would cross.
+  function route(ax, az, bx, bz) {
+    const pts = [];
+    let cx = ax, cz = az;
+    for (const o of OBST) {
+      const dx = bx - cx, dz = bz - cz, L2 = dx * dx + dz * dz || 1;
+      const t = Math.max(0, Math.min(1, ((o.x - cx) * dx + (o.z - cz) * dz) / L2));
+      const px = cx + dx * t, pz = cz + dz * t;
+      if (t > 0 && t < 1 && Math.hypot(px - o.x, pz - o.z) < o.r) {
+        let nx = px - o.x, nz = pz - o.z;
+        if (Math.hypot(nx, nz) < 1) { nx = -dz; nz = dx; }
+        const n = Math.hypot(nx, nz), w = clampRect(o.x + nx / n * o.r * 1.15, o.z + nz / n * o.r * 1.15);
+        pts.push(w); cx = w[0]; cz = w[1];
+      }
+    }
+    pts.push([bx, bz]);
+    return pts;
   }
-  
-  async function loadNikoCat(url) {
+
+  /* ---------- room ---------- */
+  async function loadRoom(url) {
+    const gltf = await new THREE.GLTFLoader().loadAsync(url);
+    const root = gltf.scene, mats = [];
+    let ray = null;
+    root.traverse(o => {
+      if (!o.isMesh) return;
+      const src = o.material;
+      if (/ray/.test(src.name)) {
+        // the sunbeam through the window: soft additive light, daytime only
+        o.material = new THREE.MeshBasicMaterial({ map: src.map, color: 0xfff1d0, transparent: true, opacity: .38, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+        o.renderOrder = 2; ray = o;
+        return;
+      }
+      const m = new THREE.MeshLambertMaterial({ map: src.map, emissiveMap: src.emissiveMap || src.map, emissive: 0xffffff, emissiveIntensity: .7, side: src.side, alphaTest: .5 });
+      m.userData.day = { color: 0xffffff, emissive: 0xffffff, ei: .7 };
+      o.material = m; mats.push(m);
+      o.matrixAutoUpdate = false; o.updateMatrix();
+    });
+    root.updateMatrixWorld(true);
+    const bedMeshes = [];
+    root.traverse(o => { if (o.isMesh && /blanket|mattress|bed_|pillow/.test(o.parent.name + o.name)) bedMeshes.push(o); });
+    return { root, mats, ray, bedMeshes };
+  }
+
+  /* ---------- cat ---------- */
+  async function loadCat(url) {
     const gltf = await new THREE.GLTFLoader().loadAsync(url);
     const scene = gltf.scene;
     scene.updateMatrixWorld(true);
-    const src = scene.getObjectByName(MESH);
-    const root = scene.getObjectByName(ROOT);
-  
-    // Collect driver bones with world-space segments at rest.
-    const segs = DRIVERS.map(([a, b]) => {
-      const A = findBone(root, a), B = findBone(root, b);
-      return { name: a, bone: A, a: A.getWorldPosition(new THREE.Vector3()), b: B.getWorldPosition(new THREE.Vector3()), limb: LIMB.test(a) };
-    });
-    const bones = [];
-    root.traverse(o => { if (o.isBone) bones.push(o); });
-    const index = new Map(bones.map((b, i) => [b, i]));
-  
-    // Distance-based weights: two nearest segments, inverse-distance falloff.
-    // Limb segments get a small penalty so the round belly stays on the spine.
-    const geo = src.geometry.clone();
-    const pos = geo.attributes.position, n = pos.count;
-    const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
-    const v = new THREE.Vector3();
-    const spineY = segs[0].a.y;
-    for (let i = 0; i < n; i++) {
-      v.fromBufferAttribute(pos, i).applyMatrix4(src.matrixWorld);
-      let best = [[1e9, 0], [1e9, 0]];
-      segs.forEach((s, k) => {
-        let d = segDist(v, s.a, s.b);
-        if (s.limb) d += v.y > s.a.y - 0.03 ? 0.06 : 0.012;
-        if (d < best[0][0]) best = [[d, k], best[0]]; else if (d < best[1][0]) best[1] = [d, k];
-      });
-      const w0 = 1 / Math.pow(best[0][0] + 1e-4, 4), w1 = 1 / Math.pow(best[1][0] + 1e-4, 4), t = w0 + w1;
-      si[i * 4] = index.get(segs[best[0][1]].bone); si[i * 4 + 1] = index.get(segs[best[1][1]].bone);
-      sw[i * 4] = w0 / t; sw[i * 4 + 1] = w1 / t;
-    }
-    geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
-    geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
-  
-    // Soft toon shading so the cat sits in the hand-painted room.
-    const map = src.material.map;
-    map.encoding = THREE.sRGBEncoding;
-    const grad = new THREE.DataTexture(new Uint8Array([150, 150, 150, 255, 215, 215, 215, 255, 255, 255, 255, 255]), 3, 1);
-    grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.needsUpdate = true;
-    const mat = new THREE.MeshToonMaterial({ map, gradientMap: grad });
-    const floorClip = new THREE.Plane(new THREE.Vector3(0, 1, 0), 1e6);
-    mat.clippingPlanes = [floorClip];
-  
-    const skinned = new THREE.SkinnedMesh(geo, mat);
-    skinned.matrixAutoUpdate = false;
-    skinned.matrix.copy(src.matrixWorld);
-    skinned.matrixWorld.copy(src.matrixWorld);
-    const skeleton = new THREE.Skeleton(bones);
-    skinned.bind(skeleton, src.matrixWorld.clone());
-    skinned.frustumCulled = false;
-  
-    // Keep the skeleton but hide every source mesh.
-    scene.traverse(o => { if (o.isMesh && o !== skinned) o.visible = false; });
-    scene.add(skinned);
-  
-    // Rotation helper: rotate a bone about a WORLD axis (at rest), around its own pivot.
-    const rest = new Map();
-    bones.forEach(b => {
-      const pq = b.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
-      rest.set(b, { q: b.quaternion.clone(), pq, p: b.position.clone() });
-    });
-    const tmpQ = new THREE.Quaternion(), ax = new THREE.Vector3();
-    const rig = {};
-    segs.forEach(s => rig[s.name] = s.bone);
-    rig.root = root;
-    rig.reset = () => bones.forEach(b => { const r = rest.get(b); b.quaternion.copy(r.q); b.position.copy(r.p); });
-    rig.rot = (name, axis, ang) => {
-      const b = rig[name], r = rest.get(b);
-      ax.set(...axis).applyQuaternion(r.pq).normalize();
-      tmpQ.setFromAxisAngle(ax, ang);
-      b.quaternion.premultiply(tmpQ);
+    let skin = null;
+    scene.traverse(o => { if (o.isSkinnedMesh) skin = o; });
+    skin.material = new THREE.MeshLambertMaterial({ map: skin.material.map });
+    skin.frustumCulled = false;
+    const bones = skin.skeleton.bones;
+    const find = re => bones.find(b => re.test(b.name));
+    const B = {
+      hips: find(/Hips/), spine: find(/_Spine_/), spine1: find(/Spine1/), spine2: find(/Spine2/), neck: find(/Neck/), head: find(/Head/),
+      lUp: find(/LeftUpLeg/), lLeg: find(/LeftLeg/), lFoot: find(/LeftFoot/), lToe: find(/LeftToeBase/),
+      rUp: find(/RightUpLeg/), rLeg: find(/RightLeg/), rFoot: find(/RightFoot/), rToe: find(/RightToeBase/),
+      lArm: find(/LeftArm/), lFore: find(/LeftForeArm/), rArm: find(/RightArm/), rFore: find(/RightForeArm/)
     };
-  
-    // Recentre: the calico cat stands off to one side of the trio's platform.
-    const box = new THREE.Box3().setFromObject(skinned, true);
-    const centre = box.getCenter(new THREE.Vector3());
-    const holder = new THREE.Group(), inner = new THREE.Group();
-    inner.add(scene);
-    scene.position.set(-centre.x, -box.min.y, -centre.z);
-    holder.add(inner);
-    return { holder, inner, rig, floorClip, material: mat, height: box.max.y - box.min.y, length: box.max.z - box.min.z };
+    const wp = b => b.getWorldPosition(new THREE.Vector3());
+    // Body axes at rest: lateral from hip to hip, forward from heel to toe.
+    const UP = new THREE.Vector3(0, 1, 0);
+    const L = wp(B.lUp).sub(wp(B.rUp)).setY(0).normalize();
+    let F = new THREE.Vector3().crossVectors(L, UP).normalize();
+    const toe = wp(B.lToe).add(wp(B.rToe)).sub(wp(B.lFoot)).sub(wp(B.rFoot)).setY(0);
+    if (toe.dot(F) < 0) F.negate();
+
+    // Real (skinned) bounds, so the cat stands on the floor at its true size.
+    const box = new THREE.Box3(), v = new THREE.Vector3(), pos = skin.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i += 2) { v.fromBufferAttribute(pos, i); skin.boneTransform(i, v); v.applyMatrix4(skin.matrixWorld); box.expandByPoint(v); }
+    const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+    const k = CAT_H / size.y;
+    const width = Math.abs(size.x * L.x) + Math.abs(size.z * L.z);
+
+    const holder = new THREE.Group(), body = new THREE.Group(), inner = new THREE.Group();
+    holder.add(body); body.add(inner); inner.add(scene);
+    scene.position.set(-c.x, -box.min.y - size.y / 2, -c.z);    // pivot at the body centre
+    inner.rotation.y = -Math.atan2(F.x, F.z);                     // model forward -> +Z
+    inner.scale.setScalar(k);
+    body.position.y = CAT_H / 2;
+
+    const rest = new Map();
+    bones.forEach(b => rest.set(b, { q: b.quaternion.clone(), pq: b.parent.getWorldQuaternion(new THREE.Quaternion()).invert() }));
+    const tq = new THREE.Quaternion(), ax = new THREE.Vector3();
+    const rig = {
+      reset() { bones.forEach(b => b.quaternion.copy(rest.get(b).q)); },
+      rot(name, axis, ang) {
+        const b = B[name]; if (!b) return;
+        ax.copy(axis).applyQuaternion(rest.get(b).pq).normalize();
+        b.quaternion.premultiply(tq.setFromAxisAngle(ax, ang));
+      }
+    };
+    return { holder, body, inner, rig, axes: { L, F, UP }, width: width * k, skin };
   }
-  
-  const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1];
-  // Pose the rig. phase: gait phase in radians, t: seconds.
-  function poseCat(rig, pose, phase, t, run) {
-    rig.reset();
-    const s = Math.sin, c = Math.cos;
-    if (pose === 'walk') {
-      const A = run ? .75 : .5, B = run ? .9 : .6;
-      const leg = (up, mid, low, o, front) => {
-        const sw = A * s(phase + o), lift = Math.max(0, -c(phase + o)) * B;
-        rig.rot(up, X, sw);
-        rig.rot(mid, X, front ? -lift : lift);
-        rig.rot(low, X, front ? lift * .6 : -lift * .5);
-      };
-      leg('shoulder_L', 'elbow_L', 'hand_L', 0, true);
-      leg('hip_R', 'knee_R', 'heel_R', 0, false);
-      leg('shoulder_R', 'elbow_R', 'hand_R', Math.PI, true);
-      leg('hip_L', 'knee_L', 'heel_L', Math.PI, false);
-      rig.rot('spine02', Z, s(phase) * .05);
-      rig.rot('neck', X, s(phase * 2) * .04);
-      rig.rot('tail01', X, -.35 + s(t * 3) * .08);
-      rig.rot('tail02', Y, s(t * 3 + 1) * .25);
-      rig.rot('tail03', Y, s(t * 3 + 2) * .3);
-    } else if (pose === 'idle') {
-      rig.rot('neck', Y, s(t * .7) * .18);
-      rig.rot('head', Z, s(t * .5) * .08);
-      rig.rot('tail02', Y, s(t * 1.6) * .3);
-      rig.rot('tail03', Y, s(t * 1.6 + 1) * .35);
-    } else if (pose === 'loaf') {
-      // Legs stay put; the caller sinks the body into the cushion and clips below it.
-      rig.rot('neck', X, .45 + s(t * 1.2) * .03);
-      rig.rot('spine02', X, s(t * 1.2) * .02);
-      rig.rot('tail01', Y, 1.0); rig.rot('tail02', Y, .8); rig.rot('tail03', Y, .6);
+
+  // Bone poses. ph: gait phase, t: seconds.
+  function poseCat(cat, kind, ph, t, run) {
+    const r = cat.rig, { L, F, UP } = cat.axes, s = Math.sin;
+    r.reset();
+    if (kind === 'walk') {
+      const A = run ? .75 : .5;
+      r.rot('lUp', L, A * s(ph)); r.rot('rUp', L, -A * s(ph));
+      r.rot('lArm', L, -A * .7 * s(ph)); r.rot('rArm', L, A * .7 * s(ph));
+      r.rot('hips', F, s(ph) * .08);
+      r.rot('head', F, -s(ph) * .06);
+      r.rot('spine', L, run ? .2 : .07);
+    } else if (kind === 'idle') {
+      r.rot('neck', UP, s(t * .7) * .22);
+      r.rot('head', F, s(t * .5) * .1);
+      r.rot('spine1', L, s(t * 2.2) * .025);
+      r.rot('lArm', L, s(t * 1.1) * .06);
+    } else if (kind === 'sleep') {
+      r.rot('spine1', L, s(t * 1.5) * .035);
+      r.rot('head', F, .12);
+      r.rot('lUp', L, .5); r.rot('rUp', L, .5);
     }
   }
-  return { loadNikoCat, poseCat };
+
+  // Soft round contact shadow.
+  function blob() {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(30,24,20,.55)'); gr.addColorStop(.6, 'rgba(30,24,20,.25)'); gr.addColorStop(1, 'rgba(30,24,20,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+    m.rotation.x = -Math.PI / 2; m.renderOrder = 1;
+    return m;
+  }
+
+  // A small present that appears on the desk after a check-in.
+  function present() {
+    const g = new THREE.Group();
+    const box = new THREE.Mesh(new THREE.BoxGeometry(20, 16, 20), new THREE.MeshLambertMaterial({ color: 0xc9774f, emissive: 0x3a1c10 }));
+    box.position.y = 8;
+    const rib = new THREE.MeshLambertMaterial({ color: 0xf2c45a, emissive: 0x4a3a10 });
+    const r1 = new THREE.Mesh(new THREE.BoxGeometry(21, 16.6, 4), rib), r2 = new THREE.Mesh(new THREE.BoxGeometry(4, 16.6, 21), rib);
+    r1.position.y = r2.position.y = 8;
+    const bow = new THREE.Mesh(new THREE.TorusGeometry(4, 1.6, 6, 12), rib);
+    bow.position.y = 18; bow.rotation.y = .6;
+    g.add(box, r1, r2, bow);
+    return g;
+  }
+
+  return { IN, TOP, CAT_H, WALK, OBST, BED, DESK, clampWalk, route, loadRoom, loadCat, poseCat, blob, present };
 })();
 
-// 3D Niko: replaces the SVG cat when WebGL and the model load; otherwise the SVG cat stays.
+// Boot the 3D room. If WebGL or the models fail, the painted room and cat stay as they are.
 (async () => {
-const N = window.__niko, canvas = document.getElementById('cat3d');
+const N = window.__niko, canvas = document.getElementById('cat3d'), R3 = window.NikoRoom3D;
+const $ = s => document.querySelector(s);
+let renderer = null;
 try {
   if (!window.THREE || !THREE.GLTFLoader) throw new Error('three.js did not load');
-  const { loadNikoCat, poseCat } = window.NikoCat3D;
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.outputEncoding = THREE.sRGBEncoding;
-  renderer.localClippingEnabled = true;
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
   const scene = new THREE.Scene();
-  const hemi = new THREE.HemisphereLight(0xfff6e8, 0x7f93a8, .62);
-  const sun = new THREE.DirectionalLight(0xfff1dc, .7);
-  sun.position.set(-1, 2, 2);
-  scene.add(hemi, sun);
-  const camera = new THREE.OrthographicCamera(0, 1, 0, -1, -2000, 2000);
-  camera.position.z = 1000;
-  const cat = await loadNikoCat('assets/niko-cat.json');
-  scene.add(cat.holder);
-  cat.inner.rotation.x = .2;
-  N.use3D();
+  scene.background = new THREE.Color(0xcfe8ee);
+  const hemi = new THREE.HemisphereLight(0xfff6e8, 0x8a7f74, .55);
+  const sun = new THREE.DirectionalLight(0xfff1dc, .5);
+  sun.position.set(-300, 500, 150);
+  const lamp = new THREE.PointLight(0xffc48a, 0, 700, 1.4);
+  lamp.position.set(-190, 300, -150);
+  scene.add(hemi, sun, lamp);
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 8000);
 
-  let w = 0, h = 0, yaw = 0, lastPose = '', squash = { v: 1 };
-  const resize = () => {
-    [w, h] = N.size();
-    renderer.setSize(w, h, false);
-    camera.right = w; camera.bottom = -h; camera.updateProjectionMatrix();
+  const [room, cat] = await Promise.all([R3.loadRoom('assets/niko-room.glb'), R3.loadCat('assets/niko-cat.glb')]);
+  scene.add(room.root, cat.holder);
+  const shadow = R3.blob(); scene.add(shadow);
+
+  // Cut-face caps: the model's sliced wall/floor edges are textured black, so cover them with a soft
+  // flat colour that reads like a dollhouse cross-section.
+  const capMat = new THREE.MeshBasicMaterial({ color: 0xeadcc4 });
+  const cap = (w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), capMat); m.position.set(x, y, z); scene.add(m); };
+  cap(62, 662, 2, -330, 270, 301);    // left wall, front cut
+  cap(662, 62, 2, -30, -30, 301);     // floor slab, front cut
+  cap(62, 2, 662, -330, 601, -30);    // left wall, top cut
+  cap(662, 2, 62, -30, 601, -330);    // back wall, top cut
+
+  // Height of the blanket where Niko curls up.
+  const rc = new THREE.Raycaster(new THREE.Vector3(R3.BED.lie[0], 600, R3.BED.lie[1]), new THREE.Vector3(0, -1, 0));
+  const bedHit = rc.intersectObjects(room.bedMeshes, false)[0];
+  const bedTop = bedHit ? bedHit.point.y : 150;
+
+  /* ----- camera: one fixed, flat (orthographic) cross-section view looking at the back wall ----- */
+  const pitch = -.26;   // a little from above so the floor reads as a strip Niko walks on
+  const dir = new THREE.Vector3(0, Math.sin(pitch), -Math.cos(pitch)).normalize();
+  const T = new THREE.Vector3(-30, 270, -30);
+  camera.position.copy(T).addScaledVector(dir, -3000); camera.lookAt(T); camera.updateMatrixWorld();
+  const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+  const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+  const tv = new THREE.Vector3();
+  // the room's inner box (inside faces of the walls and floor)
+  const BOX = [];
+  for (const x of [-300, 300]) for (const y of [0, 600]) for (const z of [-300, 300]) BOX.push(new THREE.Vector3(x, y, z));
+  // One view only: the room covers the whole screen (like a background picture). A tall screen shows a
+  // vertical slice of it, a wide screen shows the full width; the overflow is cropped, never the edges shown.
+  function frameRoom(W, H) {
+    let r0 = 1e9, r1 = -1e9, u0 = 1e9, u1 = -1e9;
+    for (const v of BOX) { const a = v.dot(right), b = v.dot(up); r0 = Math.min(r0, a); r1 = Math.max(r1, a); u0 = Math.min(u0, b); u1 = Math.max(u1, b); }
+    let k, ca, cb;
+    if (W > H) {
+      // wide screen: the whole room (cut edges included) between the note card and the right edge,
+      // floor resting just above the dock
+      const o0 = r0 - 60, o1 = r1, p0 = u0 - 40, p1 = u1, R = [.34, .02, .99, .82];
+      k = Math.max((o1 - o0) / ((R[2] - R[0]) * W), (p1 - p0) / ((R[3] - R[1]) * H));
+      ca = (o0 + o1) / 2 - ((R[0] + R[2]) / 2 - .5) * W * k;
+      cb = (p0 + p1) / 2 + ((R[1] + R[3]) / 2 - .5) * H * k;
+    } else {
+      // tall screen: ~80% of the room's width, a little right of centre, floor resting above the dock
+      k = (r1 - r0) * .8 / W;
+      ca = r0 + W * k / 2 + (r1 - r0 - W * k) * .56;
+      cb = u0 + (H / 2 - 100) * k;   // floor front edge sits 100px above the bottom
+    }
+    camera.position.set(0, 0, 0).addScaledVector(right, ca).addScaledVector(up, cb).addScaledVector(dir, -3000 + T.dot(dir));
+    camera.left = -W * k / 2; camera.right = W * k / 2; camera.top = H * k / 2; camera.bottom = -H * k / 2;
+    camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  }
+
+  /* ----- where Niko is drawn: logical floor spot plus the hop onto the bed ----- */
+  const perch = { p: 0, on: false };
+  const catPos = (out = new THREE.Vector3()) => {
+    const c = N.cat, p = perch.p, onBed = Math.hypot(c.x - R3.BED.stand[0], c.y - R3.BED.stand[1]) < 8 ? 1 : 0;
+    const q = p * onBed;
+    return out.set(c.x + (R3.BED.lie[0] - R3.BED.stand[0]) * q, bedTop * q + Math.sin(Math.PI * q) * 30 * (perch.hop ? 1 : 0), c.y + (R3.BED.lie[1] - R3.BED.stand[1]) * q);
   };
-  new ResizeObserver(resize).observe(N.phone);
-  resize();
-  let rect = [0, 0, 0, 0];
-  N.rect = () => rect;
 
-  gsap.ticker.add(() => {
+  // Floor cells Niko may use: on screen and not under the bottom bar.
+  let reach = null;
+  const REACH_STEP = 24;
+  function buildReach() {
+    const [W, H] = N.size(), land = W > H, pts = [], v = new THREE.Vector3();
+    for (let x = R3.WALK.x0; x <= R3.WALK.x1 + 1; x += REACH_STEP) for (let z = R3.WALK.z0; z <= R3.WALK.z1 + 1; z += REACH_STEP) {
+      const [cx, cz] = R3.clampWalk(x, z);
+      if (Math.abs(cx - x) > 1 || Math.abs(cz - z) > 1) continue;
+      v.set(x, 0, z).project(camera); const yb = (1 - v.y) / 2 * H, xb = (v.x + 1) / 2 * W;
+      if (xb > 16 && xb < W - 16 && yb < H - (land ? 16 : 80)) pts.push([x, z]);
+    }
+    reach = pts.length > 6 ? pts : null;
+  }
+  function nearestReach(x, z) {
+    if (!reach) return [x, z];
+    let best = reach[0], bd = 1e9;
+    for (const p of reach) { const d = (p[0] - x) ** 2 + (p[1] - z) ** 2; if (d < bd) { bd = d; best = p; } }
+    return bd <= (REACH_STEP * .75) ** 2 ? [x, z] : best.slice();
+  }
+  const clamp3 = (x, z) => nearestReach(...R3.clampWalk(x, z));
+  // Where Niko sits while chatting: the floor spot the chat panel covers least.
+  function chatSpot() {
+    const land = N.phone.dataset.orient === 'land', v = new THREE.Vector3();
+    let best = null, bs = 1e9;
+    for (const p of reach || [[60, -100]]) {
+      v.set(p[0], 0, p[1]).project(camera);
+      const s = land ? v.x : -v.y;      // landscape: leftmost (panel is on the right); portrait: highest
+      if (s < bs) { bs = s; best = p; }
+    }
+    return best.slice();
+  }
+
+  function resize() {
+    const [W, H] = N.size();
+    if (!W || !H) return;
+    renderer.setSize(W, H, false);
+    camera.aspect = W / H; camera.updateProjectionMatrix();
+    // portrait: the room sits in the upper part, clear of the bottom bar; landscape: right of centre
+    frameRoom(W, H);
+    buildReach();
+    const c = N.cat, [rx, rz] = nearestReach(c.x, c.y);
+    if ((rx !== c.x || rz !== c.y) && !c.moving && c.mode === 'wander') c.timer = Math.min(c.timer, .4);
+  }
+
+  // floor point -> phone px, phone px -> floor point
+  const pv = new THREE.Vector3();
+  const toScreen = v => { const [W, H] = N.size(); pv.copy(v).project(camera); return [(pv.x + 1) / 2 * W, (1 - pv.y) / 2 * H]; };
+  const w2s = (x, z) => toScreen(tv.set(x, 0, z));
+  const ray = new THREE.Raycaster();
+  function s2w(sx, sy) {
+    const [W, H] = N.size();
+    ray.setFromCamera({ x: sx / W * 2 - 1, y: 1 - sy / H * 2 }, camera);
+    const d = ray.ray.direction, o = ray.ray.origin;
+    if (d.y > -1e-3) return [N.cat.x, N.cat.y];
+    const t = -o.y / d.y;
+    return [o.x + d.x * t, o.z + d.z * t];
+  }
+  function head() {
+    const p = catPos(), sleep = N.cat.pose === 'sleep';
+    p.y += sleep ? R3.CAT_H * .7 : R3.CAT_H * 1.05;
+    return toScreen(p);
+  }
+  // Wander targets: anywhere on the free floor, preferring spots the menu or note card won't cover.
+  function uiRect(id) {
+    const el = document.getElementById(id); if (!el || !el.offsetParent || getComputedStyle(el).visibility === 'hidden') return null;
+    const b = el.getBoundingClientRect(), p = N.phone.getBoundingClientRect(), S = p.width / N.phone.offsetWidth || 1;
+    return [(b.left - p.left) / S, (b.top - p.top) / S, (b.right - p.left) / S, (b.bottom - p.top) / S];
+  }
+  function wander() {
+    const [W, H] = N.size(), land = N.phone.dataset.orient === 'land';
+    let x0 = 24, y0 = 0, x1 = W - 24, y1 = H - 30;
+    if (N.state.mode === 'title') { const m = uiRect('menu'); if (m) x0 = Math.max(x0, m[2] + 24); }
+    else {
+      const d = uiRect('dock'); if (d) y1 = Math.min(y1, d[1] - 8);
+      const n = uiRect('note'); if (n) { if (land) x0 = Math.max(x0, n[2] + 24); else y0 = Math.max(y0, n[3] + 40); }
+    }
+    let best = null;
+    for (let i = 0; i < 30; i++) {
+      const p = reach ? reach[Math.floor(Math.random() * reach.length)].slice() : R3.clampWalk(N.rr(R3.WALK.x0, R3.WALK.x1), N.rr(R3.WALK.z0, R3.WALK.z1));
+      const [sx, sy] = w2s(p[0], p[1]);
+      best = p;
+      if (sx > x0 && sx < x1 && sy > y0 && sy < y1) break;
+    }
+    return best;
+  }
+
+  /* ----- day and night ----- */
+  function theme(dark) {
+    scene.background.set(dark ? 0x162133 : 0xd7e6e6);
+    hemi.color.set(dark ? 0x8ea2d6 : 0xfff6e8); hemi.groundColor.set(dark ? 0x141a2c : 0x8a7f74); hemi.intensity = dark ? .3 : .55;
+    sun.color.set(dark ? 0xa9c2ff : 0xfff1dc); sun.intensity = dark ? .18 : .5;
+    lamp.intensity = dark ? 1.5 : 0;
+    capMat.color.set(dark ? 0x3a4466 : 0xeadcc4);
+    room.mats.forEach(m => { m.color.set(dark ? 0x7480b0 : 0xffffff); m.emissive.set(dark ? 0x26305a : 0xffffff); m.emissiveIntensity = dark ? .3 : .7; });
+    if (room.ray) room.ray.visible = !dark;
+    cat.skin.material.color.set(dark ? 0xc4cbe6 : 0xffffff);
+  }
+
+  let gift = null;
+  function giftPop() {
+    if (gift) return;
+    gift = R3.present(); gift.position.set(R3.DESK[0], 180, R3.DESK[1]);
+    scene.add(gift);
+    gsap.fromTo(gift.scale, { x: .01, y: .01, z: .01 }, { x: 1, y: 1, z: 1, duration: .7, delay: .5, ease: 'back.out(2.5)' });
+  }
+
+  resize();
+  new ResizeObserver(resize).observe(N.phone);
+  // read-only handle for debugging in the console
+  window.__room3d = { camera, scene, get reach() { return reach; } };
+  N.setRoom({
+    clamp: clamp3, route: R3.route, wander, bed: R3.BED.stand, outing: [250, 150], speed: .6, start: clamp3(120, 120),
+    w2s, s2w, head, cam() {}, chatSpot, theme, gift: giftPop,
+    layout() { N.flat.layout(); resize(); }
+  });
+
+  /* ----- per-frame: pose, place and draw ----- */
+  let yaw3 = 0, lastPose = '', squash = { v: 1 }, rect = [0, 0, 0, 0];
+  N.rect = () => rect;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const angTo = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
+  const corners = [...Array(8)].map(() => new THREE.Vector3());
+  let lost = false;
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; N.clearRoom && N.clearRoom(); N.toast('Căn phòng 3D tạm nghỉ, mình dùng phòng vẽ tay nhé.'); });
+
+  function frame() {
+    if (lost) return;
     const c = N.cat;
     if (!c.pose) return;
-    const [sx, sy] = N.w2s(c.x, c.y);
-    const px = 132 * N.scaleAt(c.y) * N.K() * N.cam.z;   // on-screen height in pixels
-    const k = px / cat.height;
-    const pose = c.pose === 'walk' ? 'walk' : c.pose === 'sleep' ? 'loaf' : 'idle';
+    const pose = c.pose === 'walk' ? 'walk' : c.pose === 'sleep' ? 'sleep' : 'idle';
     if (pose !== lastPose) {
       lastPose = pose;
-      gsap.fromTo(squash, { v: .88 }, { v: 1, duration: .4, ease: 'back.out(3)' });
+      if (!reduce) gsap.fromTo(squash, { v: .88 }, { v: 1, duration: .4, ease: 'back.out(3)' });
     }
-    const target = pose === 'walk' ? c.dir * (Math.PI / 2 - .35) : pose === 'loaf' ? Math.PI * .78 : c.dir * .3;
-    yaw += (target - yaw) * .18;
-    cat.inner.rotation.y = yaw;
-    const sink = pose === 'loaf' ? px * .3 : 0;
-    cat.holder.position.set(sx, -sy - sink, 0);
-    cat.holder.scale.set(k * (2 - squash.v), k * squash.v, k);
-    cat.floorClip.constant = pose === 'loaf' ? sy + 2 : 1e6;   // keeps y >= -sy
-    poseCat(cat.rig, pose, c.phase, c.t, c.run);
-    // night: let the overlay do most of the work, soften the key light a bit
-    sun.intensity = N.phone.dataset.ui === 'dark' ? .45 : .7;
-    rect = [sx - px * .65, sy - px, sx + px * .65, sy + 4];
+    // hop onto the blanket to sleep, hop back down when waking
+    const wantBed = pose === 'sleep' && Math.hypot(c.x - R3.BED.stand[0], c.y - R3.BED.stand[1]) < 8;
+    if (wantBed !== perch.on) {
+      perch.on = wantBed; perch.hop = true;
+      gsap.to(perch, { p: wantBed ? 1 : 0, duration: reduce ? .01 : .55, ease: 'power1.inOut', onComplete: () => perch.hop = false });
+    }
+    const p = catPos();
+    const toCam = Math.atan2(camera.position.x - p.x, camera.position.z - p.z);
+    const target = pose === 'walk' ? c.heading : pose === 'sleep' ? toCam + .9 : toCam;
+    yaw3 += angTo(yaw3, target) * (pose === 'walk' ? .2 : .08);
+    cat.holder.position.copy(p);
+    cat.holder.rotation.y = yaw3;
+    const bob = pose === 'walk' ? Math.abs(Math.sin(c.phase)) * (c.run ? 5 : 2.5) : 0;
+    if (pose === 'sleep') {
+      cat.body.rotation.set(0, 0, 1.3);
+      cat.body.position.y = cat.width * .5 + 2;
+    } else {
+      cat.body.rotation.set(c.run ? .12 : 0, 0, 0);
+      cat.body.position.y = R3.CAT_H / 2 + bob;
+    }
+    cat.body.scale.set(2 - squash.v, squash.v, 2 - squash.v);
+    R3.poseCat(cat, pose, c.phase, c.t, c.run);
+    shadow.position.set(p.x, p.y + .6, p.z);
+    const sh = pose === 'sleep' ? R3.CAT_H * 1.3 : R3.CAT_H * .95;
+    shadow.scale.set(sh, sh * .8, 1);
+
+    // screen box for tap hits and floating hearts
+    const hw = R3.CAT_H * .5, top = pose === 'sleep' ? cat.width + 6 : R3.CAT_H;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    corners.forEach((v, i) => {
+      v.set(p.x + (i & 1 ? hw : -hw), p.y + (i & 2 ? top : 0), p.z + (i & 4 ? hw : -hw));
+      const [sx, sy] = toScreen(v);
+      x0 = Math.min(x0, sx); y0 = Math.min(y0, sy); x1 = Math.max(x1, sx); y1 = Math.max(y1, sy);
+    });
+    rect = [x0, y0, x1, y1];
     renderer.render(scene, camera);
-  });
+  }
+  frame();
+  gsap.ticker.add(frame);
+  // fade the 3D room in over the painted one, then retire the painted layers
+  gsap.to(canvas, { opacity: 1, duration: .6, ease: 'power1.out', onComplete: () => N.phone.classList.add('ready') });
 } catch (e) {
-  console.warn('3D cat unavailable, keeping the drawn cat.', e);
-  N.toast('Máy này chưa hiện được mèo 3D, tạm dùng mèo vẽ tay.');
+  console.warn('3D room unavailable, keeping the painted room.', e);
+  if (renderer) { try { renderer.dispose(); } catch (_) {} }
+  canvas.style.display = 'none';
+  N.toast('Máy này chưa hiện được căn phòng 3D, tạm dùng phòng vẽ tay.');
 }
 })();
 </script>
