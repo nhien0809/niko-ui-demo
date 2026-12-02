@@ -27,6 +27,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 
 #stage{height:100%;display:flex;align-items:center;justify-content:center;gap:56px;padding:20px}
+#phoneBox{position:relative;flex:none;width:390px;height:844px}
 .about{max-width:300px}
 .about h1{font:800 34px/1.05 'Baloo 2',sans-serif;margin:0 0 10px;letter-spacing:-.01em}
 .about p{margin:0 0 12px;font-size:15px;opacity:.85}
@@ -36,9 +37,9 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 
 /* phone + design tokens */
 #phone{--paper:#fbf2e2;--paper2:#f3e6cf;--edge:#e2c9a4;--ink:#22385a;--ink2:#56677c;--sage:#9dba8a;--sage-ink:#ffffff;--sage-deep:#5f7d6c;--sos:#c4705a;--focus:#5f7d6c;--dim:rgba(18,32,44,.28);--chip:rgba(251,242,226,.92);
-  position:relative;overflow:hidden;width:min(390px,calc((100vh - 40px)*390/844));aspect-ratio:390/844;border-radius:44px;background:#86aebd;box-shadow:0 0 0 10px #182028,0 0 0 11px #3a4652,0 30px 60px rgba(0,0,0,.35);color:var(--ink);user-select:none;-webkit-user-select:none;touch-action:none;--top:52px;--bot:14px}
+  position:relative;overflow:hidden;width:390px;height:844px;transform-origin:0 0;border-radius:44px;background:#86aebd;box-shadow:0 0 0 10px #182028,0 0 0 11px #3a4652,0 30px 60px rgba(0,0,0,.35);color:var(--ink);user-select:none;-webkit-user-select:none;touch-action:none;--top:52px;--bot:14px}
 #phone[data-ui=dark]{--paper:#263142;--paper2:#2e3a4e;--edge:#52617a;--ink:#f2e9d8;--ink2:#b7bfcc;--sage:#7f9f76;--sage-ink:#10202a;--sos:#d98a72;--focus:#a9c79a;--dim:rgba(4,8,16,.45);--chip:rgba(38,49,66,.92)}
-@media (max-width:640px){#stage{padding:0}.about{display:none}#phone .statusbar{display:none}#phone{width:100%;height:100%;aspect-ratio:auto;border-radius:0;box-shadow:none;--top:calc(env(safe-area-inset-top,0px) + 10px);--bot:calc(env(safe-area-inset-bottom,0px) + 10px)}}
+@media (max-width:640px){#stage{padding:0}.about{display:none}#phone .statusbar{display:none}#phoneBox{width:100%;height:100%}#phone{width:100%;height:100%;transform:none!important;border-radius:0;box-shadow:none;--top:calc(env(safe-area-inset-top,0px) + 10px);--bot:calc(env(safe-area-inset-bottom,0px) + 10px)}}
 @media (max-width:900px) and (min-width:641px){.about{display:none}}
 
 .statusbar{position:absolute;top:0;left:0;right:0;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;font:800 15px Nunito,sans-serif;color:#fff;z-index:40;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.25)}
@@ -62,7 +63,8 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 #title>*{pointer-events:auto}
 #logo{position:absolute;left:16px;top:calc(var(--top) + 30px);width:min(210px,56%);filter:drop-shadow(0 3px 0 rgba(30,70,80,.25))}
 #logo .tag{font:800 13px Nunito,sans-serif;color:#fff;margin:-6px 0 0 8px;text-shadow:0 1px 3px rgba(20,50,60,.5)}
-#menu{left:16px;top:44%;width:min(200px,56%)}
+#menu{left:16px;top:44%;width:min(188px,50%)}
+.mi{white-space:nowrap}
 #menu .in{padding:12px 10px;display:grid;gap:4px;position:relative}
 .mi{position:relative;z-index:1;font:700 20px/1 'Baloo 2',sans-serif;padding:10px 8px 8px;border-radius:16px;color:var(--ink);text-align:center}
 .mi.on{color:var(--sage-ink)}
@@ -201,7 +203,7 @@ textarea{width:100%;min-height:64px;border-radius:14px;border:2px solid var(--ed
     <small>Số liệu, lịch sử và câu trả lời của Niko trong bản thử đều là dữ liệu mẫu. Mô hình mèo 3D: “Chonky Cat Trio” của Kanna-Nakajima (CC BY 4.0).</small>
   </aside>
 
-  <div id="phone" data-ui="light">
+  <div id="phoneBox"><div id="phone" data-ui="light">
     <div id="world">
       <svg id="bg" viewBox="0 -200 1200 1300" preserveAspectRatio="none" aria-hidden="true"></svg>
       <svg id="catLayer" viewBox="0 -200 1200 1300" preserveAspectRatio="none" aria-label="Niko, chú mèo tam thể"></svg>
@@ -354,7 +356,7 @@ textarea{width:100%;min-height:64px;border-radius:14px;border:2px solid var(--ed
     </div></div></section>
 
     <div id="toast" role="status"></div>
-  </div>
+  </div></div>
 </div>
 
 <script src="vendor/gsap.min.js"></script>
@@ -600,10 +602,12 @@ const cat = { x: 470, y: 770, dir: 1, pose: 'walk', moving: false, run: false, t
 let catG, parts = {};
 function clampWalk(x, y) {
   y = Math.min(Math.max(y, 712), state.mode === 'title' ? 980 : 930);
-  x = Math.min(Math.max(x, 280), 900);
+  x = Math.min(Math.max(x, state.mode === 'title' ? titleMinX() : 280), 900);
   if (x > 650) y = Math.min(y, 740);
   return [x, y];
 }
+// leftmost world x where the cat stays clear of the title menu card
+function titleMinX() { const m = $('#menu'); return Math.max(280, (m.offsetLeft + m.offsetWidth + 46) / (K || 1)); }
 const scaleAt = y => .8 + (y - 700) * .0019;
 function setPose(p) {
   if (cat.pose === p) return;
@@ -704,7 +708,7 @@ function layout() {
 const clamp = (v, a, b) => Math.min(Math.max(v, a), Math.max(a, b));
 function updateCam(dt) {
   const z = cam.z, sx = cat.x * K * z;
-  const fx = state.mode === 'title' ? W * .5 : W * .5;
+  const fx = state.mode === 'title' ? W * .72 : W * .5;
   let tx = sx - fx, ty = 0;
   if (cam.chat) ty = (cat.y - 70 - Y0) * K * z - H * .27;
   tx = clamp(tx, 0, SW * K * z - W); ty = clamp(ty, 0, SH * K * z - H * (cam.chat ? .45 : 1));
@@ -986,8 +990,18 @@ $('#bStart').addEventListener('click', () => breathTl ? stopBreath() : startBrea
 
 /* ---------------- Touch: hold to call, tap Niko to chat ---------------- */
 let press = null;
+const phoneScale = () => phone.getBoundingClientRect().width / phone.offsetWidth || 1;
+// desktop: scale the 390x844 phone to fit the window; mobile: full screen, no scale
+function fitPhone() {
+  const box = $('#phoneBox');
+  if (innerWidth <= 640) { box.style.width = box.style.height = ''; phone.style.transform = ''; return; }
+  const S = Math.min(1, (innerHeight - 44) / 844);
+  box.style.width = 390 * S + 'px'; box.style.height = 844 * S + 'px';
+  phone.style.transform = `scale(${S})`;
+}
+addEventListener('resize', fitPhone); fitPhone();
 function hitCat(x, y) {
-  if (window.__niko.rect) { const r = window.__niko.rect(), b = phone.getBoundingClientRect(), pad = 12; return x - b.left > r[0] - pad && x - b.left < r[2] + pad && y - b.top > r[1] - pad && y - b.top < r[3] + pad; }
+  if (window.__niko.rect) { const r = window.__niko.rect(), b = phone.getBoundingClientRect(), S = phoneScale(), pad = 12; x = (x - b.left) / S; y = (y - b.top) / S; return x > r[0] - pad && x < r[2] + pad && y > r[1] - pad && y < r[3] + pad; }
   const g = cat.pose === 'walk' ? parts.walk : cat.pose === 'sit' ? parts.sit : parts.sleep;
   const r = g.getBoundingClientRect(), pad = 14;
   return x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad;
@@ -995,7 +1009,7 @@ function hitCat(x, y) {
 phone.addEventListener('pointerdown', e => {
   if (e.target.closest('.ui,.sheet,#chat,.paper,button,input,textarea')) return;
   if (cam.chat || sheets[state.tab]) return;
-  const r = phone.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+  const r = phone.getBoundingClientRect(), S = phoneScale(), sx = (e.clientX - r.left) / S, sy = (e.clientY - r.top) / S;
   const onCat = hitCat(e.clientX, e.clientY);
   const ring = $('#ring');
   gsap.killTweensOf(ring);
@@ -1023,7 +1037,7 @@ phone.addEventListener('pointercancel', e => endPress(e, true));
 phone.addEventListener('pointermove', e => {
   if (!press || press.fired) return;
   const r = phone.getBoundingClientRect();
-  if (Math.hypot(e.clientX - r.left - press.sx, e.clientY - r.top - press.sy) > 14) endPress(e, true);
+  if (Math.hypot((e.clientX - r.left) / phoneScale() - press.sx, (e.clientY - r.top) / phoneScale() - press.sy) > 14) endPress(e, true);
 });
 phone.addEventListener('contextmenu', e => e.preventDefault());
 
