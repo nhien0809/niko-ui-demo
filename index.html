@@ -144,6 +144,8 @@ textarea{width:100%;min-height:64px;border-radius:14px;border:2px solid var(--ed
 .book{border-radius:6px 12px 12px 6px;padding:10px 10px 10px 14px;text-align:left;min-height:70px;color:#fff;font:800 13.5px/1.2 Nunito,sans-serif;position:relative;box-shadow:inset 6px 0 0 rgba(0,0,0,.14)}
 .book span{display:block;font:600 11.5px/1.3 Nunito,sans-serif;opacity:.9;margin-top:4px}
 .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.modes.five{grid-template-columns:repeat(5,1fr)}.modes.five .chip{padding:5px 2px;font-size:12px}
+.modes.two{grid-template-columns:repeat(2,1fr)}
 .account{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .account b{font:800 14.5px Nunito,sans-serif;display:block}
 .danger{color:var(--sos)}
@@ -205,6 +207,7 @@ textarea{width:100%;min-height:64px;border-radius:14px;border:2px solid var(--ed
       <li><b>Nhấn giữ</b> bất kỳ đâu trên sàn: Niko chạy lại chỗ bạn. Giữ vào giường thì Niko nhảy lên ngủ, giữ vào cửa sổ thì Niko nhảy lên bàn ngắm trời.</li>
       <li><b>Chạm vào Niko</b> để mở khung trò chuyện.</li>
       <li>Cài đặt → Chế độ hiển thị để xem căn phòng buổi tối.</li>
+      <li>Nắng ngoài cửa sổ đổi theo giờ: sáng chiều nắng nhẹ, trưa sáng hơn, tối có trăng, trời mưa thì có mưa. <b>Chạm vào rèm</b> hoặc dây kéo để kéo rèm lên, thả xuống.</li>
       <li>Khi Niko đi vào góc phòng đang khuất, khung hình trượt theo.</li>
     </ul>
     <small>Số liệu, lịch sử và câu trả lời của Niko trong bản thử đều là dữ liệu mẫu. Căn phòng 3D: “Tiny Isometric Room” của 3DECraft; mèo 3D: “Cats - Rigged and Posed” của Bunnyyyy (đều CC BY 4.0).</small>
@@ -316,6 +319,9 @@ textarea{width:100%;min-height:64px;border-radius:14px;border:2px solid var(--ed
       <div class="sh-head"><h2>Cài đặt</h2><button class="back" data-tab="room">Về phòng</button></div>
       <div class="block account"><div><b>Đang dùng ẩn danh</b><span class="small" style="margin:0">Liên kết để không mất dữ liệu khi đổi máy.</span></div><button class="btn" data-proto>Liên kết với Google</button></div>
       <div class="block"><h3>Chế độ hiển thị</h3><p class="small" style="margin:0">Buổi tối, căn phòng cũng tắt đèn theo.</p><div class="modes" id="modes"><button class="chip on" data-mode="system">Theo máy</button><button class="chip" data-mode="light">Sáng</button><button class="chip" data-mode="dark">Tối</button></div></div>
+      <div class="block"><h3>Giờ và thời tiết trong phòng</h3><p class="small" style="margin:0">Nắng ngoài cửa sổ đổi theo giờ trong ngày. Bản thử chưa lấy thời tiết thật, bạn có thể chọn để xem trước.</p>
+        <div class="modes five" id="timeModes"><button class="chip on" data-time="auto">Giờ thật</button><button class="chip" data-time="morning">Sáng</button><button class="chip" data-time="noon">Trưa</button><button class="chip" data-time="afternoon">Chiều</button><button class="chip" data-time="night">Tối</button></div>
+        <div class="modes two" id="weatherModes"><button class="chip on" data-weather="sun">Trời nắng</button><button class="chip" data-weather="rain">Trời mưa</button></div></div>
       <div class="block"><h3>Tên người bạn nhỏ</h3><div class="row"><input id="nameInput" maxlength="16" value="Niko" style="flex:1;height:44px;border-radius:999px;border:2px solid var(--edge);background:var(--paper);color:var(--ink);font:700 16px Nunito,sans-serif;padding:0 14px" aria-label="Đổi tên"><button class="btn" id="nameSave">Đổi tên</button></div></div>
       <div class="block list">
         <button data-proto><span>Lời nhắn từ <span class="nm">Niko</span></span><span class="v">1 tin/ngày ›</span></button>
@@ -770,7 +776,16 @@ function sleepZ() {
 }
 
 /* ---------------- Theme ---------------- */
-const state = { mode: 'title', theme: 'system', tab: 'room' };
+const state = { mode: 'title', theme: 'system', tab: 'room', time: 'auto', weather: 'sun' };
+// Time of day for the room: from the clock, or picked in Settings to preview. A dark theme means night.
+function clockPhase() {
+  const h = new Date().getHours();
+  if (h >= 5 && h < 10) return 'morning';
+  if (h >= 10 && h < 14) return 'noon';
+  if (h >= 14 && h < 17) return 'afternoon';
+  if (h >= 17 && h < 19) return 'evening';
+  return 'night';
+}
 function applyTheme() {
   let dark;
   if (state.theme === 'system') {
@@ -778,22 +793,30 @@ function applyTheme() {
     dark = rt ? rt === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
   } else dark = state.theme === 'dark';
   phone.dataset.ui = dark ? 'dark' : 'light';
+  const phase = dark ? 'night' : state.time === 'auto' ? clockPhase() : state.time;
+  const rain = state.weather === 'rain';
+  dark = phase === 'night';   // the room itself follows the time of day
   $('#daySky').style.display = dark ? 'none' : '';
   $('#nightSky').style.display = dark ? '' : 'none';
   ['#dapFloor', '#dapWall'].forEach(s => $(s).style.display = dark ? 'none' : '');
   $('#moonPatch').style.display = dark ? '' : 'none';
   G.theme(dark);
-  updateContext(dark);
+  if (G.sky) G.sky({ phase, rain });
+  updateContext(phase, rain);
 }
-function updateContext(dark) {
-  const h = new Date().getHours();
-  const part = dark ? 'Buổi tối muộn' : h < 11 ? 'Buổi sáng' : h < 17 ? 'Buổi chiều' : 'Chập tối';
-  $('#ctxText').textContent = dark ? `${part} · 22° trời quang` : `${part} · 26° nắng`;
+const PHASE_TEXT = {
+  morning: ['Buổi sáng', '24°', 'nắng nhẹ'], noon: ['Buổi trưa', '31°', 'nắng'], afternoon: ['Buổi chiều', '28°', 'nắng nhẹ'],
+  evening: ['Chập tối', '26°', 'trời dịu'], night: ['Buổi tối', '22°', 'trời quang'],
+};
+function updateContext(phase, rain) {
+  const dark = phase === 'night', [part, temp, sky] = PHASE_TEXT[phase];
+  $('#ctxText').textContent = `${part} · ${temp} ${rain ? 'mưa nhẹ' : sky}`;
   $('#noteWho').textContent = `${NAME.toUpperCase()} · ${part.toUpperCase()}`;
   if (!noteDeferred) $('#noteMsg').textContent = dark ? 'Khuya rồi. Nghe tiếng đêm một chút rồi mình đi ngủ nhé.' : 'Ra ngoài một chút với mình nhé? Chỉ 10 phút thôi.';
   $('#noteYes').textContent = dark ? `Thở chậm cùng ${NAME}` : 'Đi 10 phút';
   $('#noteLater').textContent = dark ? 'Chỉ ngồi im một lát' : 'Để lát nữa';
 }
+setInterval(applyTheme, 60000);   // follow the clock through the day
 new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
@@ -927,6 +950,16 @@ $$('#trackSeg button').forEach(b => b.addEventListener('click', () => {
 $$('#modes .chip').forEach(c => c.addEventListener('click', () => {
   state.theme = c.dataset.mode; $$('#modes .chip').forEach(x => x.classList.toggle('on', x === c));
   try { localStorage.setItem('niko-theme', state.theme); } catch (e) {}
+  applyTheme();
+}));
+$$('#timeModes .chip').forEach(c => c.addEventListener('click', () => {
+  state.time = c.dataset.time; $$('#timeModes .chip').forEach(x => x.classList.toggle('on', x === c));
+  try { localStorage.setItem('niko-time', state.time); } catch (e) {}
+  applyTheme();
+}));
+$$('#weatherModes .chip').forEach(c => c.addEventListener('click', () => {
+  state.weather = c.dataset.weather; $$('#weatherModes .chip').forEach(x => x.classList.toggle('on', x === c));
+  try { localStorage.setItem('niko-weather', state.weather); } catch (e) {}
   applyTheme();
 }));
 $('#nameSave').addEventListener('click', () => {
@@ -1079,6 +1112,7 @@ function endPress(e, cancel) {
   if (!press.fired) {
     gsap.to('#ring', { opacity: 0, scale: .6, duration: .2 });
     if (!cancel && press.onCat) openChat();
+    else if (!cancel && G.tap) G.tap(press.sx, press.sy);
   }
   press = null;
 }
@@ -1148,6 +1182,11 @@ function boot() {
   Object.assign(parts, { walk: $('#pWalk'), sit: $('#pSit'), sleep: $('#pSleep'), shadow: $('#catShadow'), squash: $('#catSquash'), happy: $('#sHappy'), eyes: $('#sEyes') });
   cat.pose = ''; setPose('sit');
   try { const t = localStorage.getItem('niko-theme'); if (t) { state.theme = t; $$('#modes .chip').forEach(x => x.classList.toggle('on', x.dataset.mode === t)); } } catch (e) {}
+  try {
+    const tm = localStorage.getItem('niko-time'), w = localStorage.getItem('niko-weather');
+    if (tm) { state.time = tm; $$('#timeModes .chip').forEach(x => x.classList.toggle('on', x.dataset.time === tm)); }
+    if (w) { state.weather = w; $$('#weatherModes .chip').forEach(x => x.classList.toggle('on', x.dataset.weather === w)); }
+  } catch (e) {}
   applyTheme();
   applyOrient();
   G.layout();
@@ -1170,7 +1209,7 @@ function boot() {
 boot();
 }
 </script>
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<script src="vendor/three.min.js"></script>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<script src="vendor/three.min.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
 <script>
 // Plain script (global THREE, r147 UMD) so it runs in any viewer without import maps.
@@ -1223,7 +1262,7 @@ window.NikoRoom3D = (() => {
       const src = o.material;
       if (/ray/.test(src.name)) {
         // the sunbeam through the window: soft additive light, daytime only
-        o.material = new THREE.MeshBasicMaterial({ map: src.map, color: 0xfff1d0, transparent: true, opacity: .2, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+        o.material = new THREE.MeshBasicMaterial({ map: src.map, color: 0xfff1d0, transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
         o.renderOrder = 2; ray = o;
         return;
       }
@@ -1468,10 +1507,178 @@ try {
   // The windows and blinds glare in the baked texture: give them their own, dimmer copy of the material.
   if (winMeshes.length) {
     const dim = winMeshes[0].material.clone();
-    dim.userData.dim = { color: 0xd9d2c4, ei: .38 };
+    dim.userData.dim = { color: 0xc4bcae, ei: .26 };
     dim.color.set(dim.userData.dim.color); dim.emissiveIntensity = dim.userData.dim.ei;
     winMeshes.forEach(o => o.material = dim);
     room.mats.push(dim);
+  }
+
+  /* ----- outside the windows: sky with sun or moon, rain; roller blinds with a pull cord ----- */
+  // Sky pictures behind both window openings. The walls hide them everywhere except through the glass.
+  const skyCanvas = document.createElement('canvas'); skyCanvas.width = skyCanvas.height = 256;
+  const skyTex = new THREE.CanvasTexture(skyCanvas); skyTex.encoding = THREE.sRGBEncoding;
+  const skyMat = new THREE.MeshBasicMaterial({ map: skyTex });
+  const skyBack = new THREE.Mesh(new THREE.PlaneGeometry(420, 380), skyMat);
+  skyBack.position.set(-100, 350, -430); scene.add(skyBack);
+  const skyLeft = new THREE.Mesh(new THREE.PlaneGeometry(420, 380), skyMat);
+  skyLeft.rotation.y = Math.PI / 2; skyLeft.position.set(-430, 350, 90); scene.add(skyLeft);
+  // top colour, horizon colour, sun/moon colour per time of day
+  const SKY = {
+    morning: ['#a9d4ef', '#fbe3c4', '#fff3d6'], noon: ['#7cbff0', '#d8eefc', '#fffbea'], afternoon: ['#93c6ea', '#f8deb4', '#ffeccc'],
+    evening: ['#5d6fae', '#f2a875', '#ffd7a8'], night: ['#0c1530', '#26375f', '#f3efd9'],
+  };
+  // where the sun sits in the picture (the middle of it shows through both windows)
+  const SUN_AT = { morning: [95, 175], noon: [128, 70], afternoon: [165, 130], evening: [150, 205] };
+  function paintSky(phase, wet) {
+    const g = skyCanvas.getContext('2d'), [top, bot, disc] = SKY[phase], night = phase === 'night';
+    const gr = g.createLinearGradient(0, 0, 0, 256);
+    gr.addColorStop(0, wet ? (night ? '#10172a' : '#7d8995') : top);
+    gr.addColorStop(1, wet ? (night ? '#242e40' : '#b7c0c8') : bot);
+    g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    if (!wet && night) {
+      for (let i = 0; i < 45; i++) { g.fillStyle = `rgba(255,255,240,${.35 + rnd() * .5})`; g.fillRect(rnd() * 256, rnd() * 190, 1.6, 1.6); }
+      const glow = g.createRadialGradient(128, 188, 8, 128, 188, 60);
+      glow.addColorStop(0, 'rgba(240,238,210,.45)'); glow.addColorStop(1, 'rgba(240,238,210,0)');
+      g.fillStyle = glow; g.fillRect(0, 0, 256, 256);
+      g.fillStyle = disc; g.beginPath(); g.arc(128, 188, 15, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(200,196,170,.5)';
+      for (const [x, y, r] of [[123, 184, 3], [134, 193, 2.3], [131, 181, 1.8]]) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); }
+    } else if (!wet) {
+      const [sx, sy] = SUN_AT[phase], glow = g.createRadialGradient(sx, sy, 6, sx, sy, 70);
+      glow.addColorStop(0, disc); glow.addColorStop(.25, disc + 'aa'); glow.addColorStop(1, disc + '00');
+      g.fillStyle = glow; g.fillRect(0, 0, 256, 256);
+      g.fillStyle = 'rgba(255,255,255,.55)';
+      for (let i = 0; i < 5; i++) { const x = rnd() * 256, y = 30 + rnd() * 150; g.beginPath(); g.ellipse(x, y, 26 + rnd() * 20, 7 + rnd() * 4, 0, 0, Math.PI * 2); g.fill(); }
+    } else {
+      g.fillStyle = night ? 'rgba(60,70,90,.6)' : 'rgba(150,158,168,.7)';
+      for (let i = 0; i < 9; i++) { const x = rnd() * 256, y = 10 + rnd() * 120; g.beginPath(); g.ellipse(x, y, 40 + rnd() * 30, 14 + rnd() * 8, 0, 0, Math.PI * 2); g.fill(); }
+    }
+    skyTex.needsUpdate = true;
+  }
+
+  // Rain: short falling streaks between each window and its sky picture.
+  const rain = (() => {
+    const n = 150, P = new Float32Array(n * 6);
+    const vol = i => i % 2 ? { x: [-190, -10], z: [-405, -368] } : { x: [-405, -368], z: [-55, 235] };
+    const drop = (i, y) => {
+      const v = vol(i), x = v.x[0] + Math.random() * (v.x[1] - v.x[0]), z = v.z[0] + Math.random() * (v.z[1] - v.z[0]);
+      P.set([x, y, z, x - 2, y - 18, z], i * 6);
+    };
+    for (let i = 0; i < n; i++) drop(i, 190 + Math.random() * 340);
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3));
+    const lines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0xeef4ff, transparent: true, opacity: .85 }));
+    lines.frustumCulled = false; lines.visible = false; scene.add(lines);
+    lines.userData.tick = dt => {
+      for (let i = 0; i < n; i++) {
+        const y = P[i * 6 + 1] - 540 * dt;
+        if (y < 190) drop(i, 520 + Math.random() * 30); else { P[i * 6 + 1] = y; P[i * 6 + 4] = y - 18; }
+      }
+      geo.attributes.position.needsUpdate = true;
+    };
+    return lines;
+  })();
+
+  // Roller blinds: the model's two blinds as separate meshes that roll up and down from their top
+  // roller, each with a pull cord. Tap the blind or the cord to open or close it.
+  const B_CLOSED = 1.42, B_OPEN = .35, B_START = (B_CLOSED - 1) / (B_CLOSED - B_OPEN);   // start: as modelled
+  const blinds = [];
+  (() => {
+    let src = null;
+    room.root.traverse(o => { if (!src && o.isMesh && /shutter/.test(o.parent.name + o.name)) src = o; });
+    if (!src) return;
+    const g = src.geometry.index ? src.geometry.toNonIndexed() : src.geometry.clone();
+    g.applyMatrix4(src.matrixWorld);
+    const pos = g.attributes.position, uv = g.attributes.uv, parts = { back: [[], []], left: [[], []] };
+    for (let i = 0; i < pos.count; i += 3) {
+      const cx = (pos.getX(i) + pos.getX(i + 1) + pos.getX(i + 2)) / 3, part = cx < -320 ? parts.left : parts.back;
+      for (let j = i; j < i + 3; j++) { part[0].push(pos.getX(j), pos.getY(j), pos.getZ(j)); if (uv) part[1].push(uv.getX(j), uv.getY(j)); }
+    }
+    src.visible = false;
+    winMeshes.splice(winMeshes.indexOf(src), 1);
+    const woodMat = new THREE.MeshLambertMaterial({ color: 0x8a5a34, emissive: 0x3a2412 });
+    const cordMat = new THREE.MeshLambertMaterial({ color: 0xe8dcc6, emissive: 0x4a4238 });
+    const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+    for (const name of ['back', 'left']) {
+      const [P, U] = parts[name]; if (!P.length) continue;
+      let top = -1e9, bot = 1e9, x1 = -1e9, z1 = -1e9;
+      for (let i = 0; i < P.length; i += 3) { top = Math.max(top, P[i + 1]); bot = Math.min(bot, P[i + 1]); x1 = Math.max(x1, P[i]); z1 = Math.max(z1, P[i + 2]); }
+      for (let i = 1; i < P.length; i += 3) P[i] -= top;   // pivot at the top roller
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+      if (U.length) geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+      geo.computeVertexNormals();
+      const mesh = new THREE.Mesh(geo, src.material), pivot = new THREE.Group();
+      pivot.position.y = top; pivot.add(mesh); scene.add(pivot);
+      winMeshes.push(mesh);
+      // cord near the right-hand edge as seen from inside the room
+      const cx = name === 'back' ? x1 - 14 : x1 + 5, cz = name === 'back' ? z1 + 5 : z1 - 14;
+      const cord = new THREE.Mesh(new THREE.CylinderGeometry(.9, .9, 1, 6), cordMat);
+      const bead = new THREE.Mesh(new THREE.SphereGeometry(5, 12, 8), woodMat);
+      const hit = new THREE.Mesh(new THREE.SphereGeometry(22, 8, 6), hitMat);
+      scene.add(cord, bead, hit);
+      blinds.push({ name, pivot, mesh, h: top - bot, top, f: B_START, cord, bead, hit, cx, cz });
+    }
+    blinds.forEach(placeBlind);
+  })();
+  function placeBlind(b) {
+    const s = B_CLOSED + (B_OPEN - B_CLOSED) * b.f, y0 = b.top - b.h * s, len = 46;
+    b.pivot.scale.y = s;
+    b.cord.scale.y = len; b.cord.position.set(b.cx, y0 - len / 2, b.cz);
+    b.bead.position.set(b.cx, y0 - len - 4, b.cz); b.hit.position.copy(b.bead.position);
+  }
+  // how much light the blinds let in, relative to how they start
+  const blindLight = () => {
+    if (!blinds.length) return 1;
+    const f = blinds.reduce((a, b) => a + b.f, 0) / blinds.length;
+    return (.3 + .7 * f) / (.3 + .7 * B_START);
+  };
+  function tapBlind(sx, sy) {
+    if (!blinds.length) return false;
+    const [W, H] = N.size();
+    ray.setFromCamera({ x: sx / W * 2 - 1, y: 1 - sy / H * 2 }, camera);
+    const hits = ray.intersectObjects(blinds.flatMap(b => [b.mesh, b.hit, b.bead]), false);
+    if (!hits.length) return false;
+    const b = blinds.find(x => x.mesh === hits[0].object || x.hit === hits[0].object || x.bead === hits[0].object);
+    gsap.killTweensOf(b);
+    gsap.to(b, { f: b.f > .6 ? 0 : 1, duration: reduce ? .01 : 1.1, ease: 'power2.inOut', onUpdate: () => { placeBlind(b); applyBeam(); } });
+    if (!reduce) gsap.fromTo(b.bead.position, { y: b.bead.position.y - 8 }, { y: b.bead.position.y, duration: .4, ease: 'back.out(3)' });
+    return true;
+  }
+
+  // Light through the windows by time of day. The sunbeam stays soft: gentle in the morning and
+  // afternoon, brightest (but never glaring) at noon, warm at dusk, a faint blue moonbeam at night.
+  const LIGHT = {
+    morning: { ray: .08, rayCol: 0xfff0d6, sun: .42, sunCol: 0xffeccc, tint: 0xfff8ee, ei: .66 },
+    noon: { ray: .15, rayCol: 0xfff6e2, sun: .55, sunCol: 0xfff6e6, tint: 0xffffff, ei: .72 },
+    afternoon: { ray: .1, rayCol: 0xffe2b8, sun: .45, sunCol: 0xffe4c2, tint: 0xfff4e6, ei: .68 },
+    evening: { ray: .07, rayCol: 0xffb27a, sun: .3, sunCol: 0xffb98a, tint: 0xf6e2d2, ei: .58 },
+  };
+  let skyNow = { phase: 'noon', rain: false };
+  const tint = new THREE.Color();
+  function applyBeam() {
+    if (!room.ray) return;
+    const s = skyNow, night = s.phase === 'night';
+    const base = s.rain ? 0 : night ? .06 : LIGHT[s.phase].ray;
+    room.ray.material.color.set(night ? 0x9fb8ff : LIGHT[s.phase].rayCol);
+    room.ray.material.opacity = base * blindLight();
+    room.ray.visible = room.ray.material.opacity > .003;
+  }
+  function sky(s) {
+    skyNow = s;
+    paintSky(s.phase, s.rain);
+    rain.visible = s.rain;
+    if (s.phase !== 'night') {
+      const L = LIGHT[s.phase];
+      sun.intensity = L.sun * (s.rain ? .55 : 1); sun.color.set(L.sunCol);
+      tint.set(s.rain ? 0xc9d0d8 : L.tint);
+      room.mats.forEach(m => {
+        const d = m.userData.dim || {};
+        m.color.set(d.color || 0xffffff).multiply(tint);
+        m.emissiveIntensity = (d.ei || .7) * (L.ei / .7) * (s.rain ? .74 : 1);
+      });
+    }
+    applyBeam();
   }
 
   // Floor cells Niko may use: not under the bottom bar.
@@ -1598,7 +1805,7 @@ try {
   window.__room3d = { camera, scene, get reach() { return reach; } };
   N.setRoom({
     clamp: clamp3, route: R3.route, wander, bed: R3.BED.stand, outing: [250, 150], speed: .6, start: clamp3(120, 120),
-    w2s, s2w, spotAt, spots: { bed: SPOTS.bed.stand, win: SPOTS.win.stand }, head, cam() {}, chatSpot, theme, gift: giftPop,
+    w2s, s2w, spotAt, sky, tap: tapBlind, spots: { bed: SPOTS.bed.stand, win: SPOTS.win.stand }, head, cam() {}, chatSpot, theme, gift: giftPop,
     layout() { N.flat.layout(); resize(); }
   });
 
@@ -1631,7 +1838,9 @@ try {
     }
     const p = catPos();
     const now = performance.now();
-    followCat(p, perch.on === 'bed' && perch.p > .6, Math.min(.1, (now - (frame.t || now)) / 1000)); frame.t = now;
+    const dts = Math.min(.1, (now - (frame.t || now)) / 1000); frame.t = now;
+    followCat(p, perch.on === 'bed' && perch.p > .6, dts);
+    if (rain.visible) rain.userData.tick(dts);
     const toCam = Math.atan2(camera.position.x - p.x, camera.position.z - p.z);
     const target = pose === 'walk' ? c.heading : pose === 'sleep' ? toCam + .9 : perch.on === 'win' ? Math.PI : toCam;   // at the window: look out
     yaw3 += angTo(yaw3, target) * (pose === 'walk' ? .2 : .08);

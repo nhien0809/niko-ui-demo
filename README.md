@@ -7,6 +7,8 @@ Bản thử giao diện (web) cho ứng dụng Niko: căn phòng 3D nhỏ với 
 - Chạm vào Niko: mở khung trò chuyện.
 - Thỉnh thoảng Niko nhảy lên giường cuộn tròn ngủ.
 - Cài đặt → Chế độ hiển thị: xem căn phòng buổi tối.
+- Nắng ngoài cửa sổ đổi theo giờ (sáng, trưa, chiều, chập tối, tối có trăng); Cài đặt → Giờ và thời tiết để xem trước, kể cả trời mưa.
+- Chạm vào rèm hoặc dây kéo để kéo rèm lên, thả xuống.
 - Khi Niko đi vào góc phòng đang khuất (ví dụ lên giường), khung hình trượt theo.
 
 Nếu máy không hiển thị được 3D (WebGL), trang tự dùng căn phòng vẽ tay.
