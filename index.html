@@ -1,0 +1,1311 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#86aebd">
+</head>
+<body>
+<title>Niko phòng nhỏ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800;900&display=swap&subset=vietnamese" rel="stylesheet">
+<style>
+/* VOICE everyday, tender and calm: a cozy room a person can return to
+   IDEA a slice-of-life game: title menu card over a painted room, the cat lives there
+   PICTURE hand-built SVG room (window, sheer curtains, bookshelf, fan, beds, rug) + rigged calico cat
+   COLOUR room blues and leaf greens, cream paper cards, sage selection pill, navy ink, coral only for SOS
+   TYPE Baloo 2 (display, menu) + Nunito (text), both with Vietnamese glyphs
+   LAYOUT phone: room fills the screen, cards float over the wall, the floor stays clear for the cat */
+:root{color-scheme:light dark;--page:#dfe8e6;--page-ink:#23384f}
+:root[data-theme=dark]{--page:#111a24;--page-ink:#e9e2d4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--page:#111a24;--page-ink:#e9e2d4}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--page);color:var(--page-ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+#stage{height:100%;display:flex;align-items:center;justify-content:center;gap:56px;padding:20px}
+.about{max-width:300px}
+.about h1{font:800 34px/1.05 'Baloo 2',sans-serif;margin:0 0 10px;letter-spacing:-.01em}
+.about p{margin:0 0 12px;font-size:15px;opacity:.85}
+.about ul{margin:0;padding-left:18px;font-size:15px}
+.about li{margin-bottom:6px}
+.about small{display:block;margin-top:14px;font-size:13px;opacity:.65}
+
+/* phone + design tokens */
+#phone{--paper:#fbf2e2;--paper2:#f3e6cf;--edge:#e2c9a4;--ink:#22385a;--ink2:#56677c;--sage:#9dba8a;--sage-ink:#ffffff;--sage-deep:#5f7d6c;--sos:#c4705a;--focus:#5f7d6c;--dim:rgba(18,32,44,.28);--chip:rgba(251,242,226,.92);
+  position:relative;overflow:hidden;width:min(390px,calc((100vh - 40px)*390/844));aspect-ratio:390/844;border-radius:44px;background:#86aebd;box-shadow:0 0 0 10px #182028,0 0 0 11px #3a4652,0 30px 60px rgba(0,0,0,.35);color:var(--ink);user-select:none;-webkit-user-select:none;touch-action:none;--top:52px;--bot:14px}
+#phone[data-ui=dark]{--paper:#263142;--paper2:#2e3a4e;--edge:#52617a;--ink:#f2e9d8;--ink2:#b7bfcc;--sage:#7f9f76;--sage-ink:#10202a;--sos:#d98a72;--focus:#a9c79a;--dim:rgba(4,8,16,.45);--chip:rgba(38,49,66,.92)}
+@media (max-width:640px){#stage{padding:0}.about{display:none}#phone .statusbar{display:none}#phone{width:100%;height:100%;aspect-ratio:auto;border-radius:0;box-shadow:none;--top:calc(env(safe-area-inset-top,0px) + 10px);--bot:calc(env(safe-area-inset-bottom,0px) + 10px)}}
+@media (max-width:900px) and (min-width:641px){.about{display:none}}
+
+.statusbar{position:absolute;top:0;left:0;right:0;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;font:800 15px Nunito,sans-serif;color:#fff;z-index:40;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.statusbar svg{height:12px}
+
+#world,#worldFg{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;pointer-events:none}
+#cat3d{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#world svg,#worldFg svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#nightTint{position:absolute;inset:0;background:#0f1c38;opacity:0;pointer-events:none}
+#phone[data-ui=dark] #nightTint{opacity:.46}
+#grain{position:absolute;inset:0;pointer-events:none;opacity:.045;background-size:180px}
+#dim{position:absolute;inset:0;background:var(--dim);opacity:0;pointer-events:none}
+
+/* paper card: cream outer, dashed inner rule, like a game menu */
+.paper{background:var(--paper);border-radius:26px;padding:7px;box-shadow:0 3px 0 rgba(60,40,20,.10),0 14px 28px rgba(14,34,44,.22)}
+.paper>.in{border:2px dashed var(--edge);border-radius:20px;padding:16px 18px}
+.ui{position:absolute;z-index:10}
+
+/* title screen */
+#title{position:absolute;inset:0;z-index:12;pointer-events:none}
+#title>*{pointer-events:auto}
+#logo{position:absolute;left:16px;top:calc(var(--top) + 30px);width:min(210px,56%);filter:drop-shadow(0 3px 0 rgba(30,70,80,.25))}
+#logo .tag{font:800 13px Nunito,sans-serif;color:#fff;margin:-6px 0 0 8px;text-shadow:0 1px 3px rgba(20,50,60,.5)}
+#menu{left:16px;top:44%;width:min(200px,56%)}
+#menu .in{padding:12px 10px;display:grid;gap:4px;position:relative}
+.mi{position:relative;z-index:1;font:700 20px/1 'Baloo 2',sans-serif;padding:10px 8px 8px;border-radius:16px;color:var(--ink);text-align:center}
+.mi.on{color:var(--sage-ink)}
+.pill{position:absolute;z-index:0;left:10px;right:10px;border-radius:16px;background:var(--sage);box-shadow:inset 0 -3px 0 rgba(40,70,40,.18)}
+.hintchip{display:flex;align-items:center;gap:6px;background:#2c5d6a;color:#fff;border-radius:999px;padding:5px 12px 5px 5px;font:800 12px Nunito,sans-serif;box-shadow:0 6px 14px rgba(10,30,40,.25)}
+.hintchip i{width:20px;height:20px;border-radius:50%;background:#fff;color:#2c5d6a;display:grid;place-items:center;font-style:normal;font-size:13px}
+#titleHint{right:16px;bottom:calc(var(--bot) + 16px)}
+.sosPill{right:12px;top:var(--top);background:var(--sos);color:#fff;font:800 13px Nunito,sans-serif;padding:7px 12px;border-radius:999px;box-shadow:0 4px 12px rgba(120,40,20,.3);min-height:36px}
+
+/* room HUD */
+#hud{position:absolute;inset:0;z-index:11;pointer-events:none;visibility:hidden}
+#hud .ui{pointer-events:auto}
+#ctx{left:12px;top:var(--top);background:var(--chip);border-radius:999px;padding:6px 12px;font:800 12.5px Nunito,sans-serif;display:flex;gap:8px;align-items:center;min-height:36px;border:2px dashed var(--edge)}
+#note{left:12px;right:12px;top:calc(var(--top) + 46px)}
+#note .in{padding:10px 12px}
+#note .who{font:800 11.5px Nunito,sans-serif;color:var(--sage-deep);margin-bottom:2px}
+#phone[data-ui=dark] #note .who{color:var(--sage)}
+#note p{margin:0 0 8px;font:700 15px/1.35 Nunito,sans-serif}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:var(--sage);color:var(--sage-ink);font:800 13.5px Nunito,sans-serif;padding:8px 14px;border-radius:999px;min-height:40px;box-shadow:inset 0 -3px 0 rgba(40,70,40,.18)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--edge)}
+.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.45;cursor:default}
+#noteMini{left:12px;top:calc(var(--top) + 46px);background:var(--chip);border-radius:999px;padding:6px 12px;font:800 12.5px Nunito,sans-serif;border:2px dashed var(--edge);display:none;min-height:40px}
+#roomHint{left:50%;bottom:calc(var(--bot) + 76px);transform:translateX(-50%);white-space:nowrap}
+#dock{left:12px;right:12px;bottom:var(--bot);z-index:30}
+#dock .in{display:grid;grid-template-columns:repeat(4,1fr);padding:4px;position:relative;border-radius:18px}
+.tab{position:relative;z-index:1;display:grid;justify-items:center;gap:0;padding:5px 2px 4px;font:800 11px Nunito,sans-serif;border-radius:14px;min-height:44px;color:var(--ink)}
+.tab svg{width:20px;height:20px}
+.tab.on{color:var(--sage-ink)}
+#dockPill{position:absolute;top:5px;bottom:5px;border-radius:15px;background:var(--sage);box-shadow:inset 0 -3px 0 rgba(40,70,40,.18);z-index:0}
+
+/* sheets */
+.sheet{position:absolute;left:10px;right:10px;z-index:20;visibility:hidden;display:flex;flex-direction:column}
+.sheet.tabsheet{top:calc(var(--top) + 4px);bottom:calc(var(--bot) + 66px)}
+.sheet>.paper{height:100%;display:flex}
+.sheet>.paper>.in{flex:1;overflow:auto;padding:14px 14px 18px;scrollbar-width:none}
+.sheet>.paper>.in::-webkit-scrollbar{display:none}
+.sh-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.sh-head h2{font:800 23px/1.1 'Baloo 2',sans-serif;margin:0;letter-spacing:-.01em}
+.back{display:flex;align-items:center;gap:4px;font:800 13px Nunito,sans-serif;color:var(--sage-deep);min-height:40px;white-space:nowrap;padding:0 4px}
+#phone[data-ui=dark] .back{color:var(--sage)}
+.sub{margin:0 0 12px;color:var(--ink2);font-size:13.5px;line-height:1.45}
+.block{background:var(--paper2);border-radius:16px;padding:12px;margin-bottom:10px;font-size:14px}
+.block h3{font:800 15.5px/1.25 'Baloo 2',sans-serif;margin:0 0 8px}
+.moods{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.mood{display:grid;justify-items:center;gap:2px;padding:5px 0;border-radius:12px;font:800 10.5px/1.2 Nunito,sans-serif;color:var(--ink2)}
+.mood svg{width:36px;height:36px}
+.mood.on{background:var(--paper);box-shadow:inset 0 0 0 2px var(--sage);color:var(--ink)}
+textarea{width:100%;min-height:64px;border-radius:14px;border:2px solid var(--edge);background:var(--paper);color:var(--ink);font:600 16px Nunito,sans-serif;padding:10px 12px;resize:none}
+.chip{background:var(--paper);border:2px solid var(--edge);border-radius:999px;padding:5px 11px;font:800 12.5px Nunito,sans-serif;min-height:34px}
+.chip.on{background:var(--sage);border-color:var(--sage);color:var(--sage-ink)}
+.small{font-size:12px;color:var(--ink2);margin:6px 0 0}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--paper2);border-radius:999px;padding:4px;margin:6px 0 14px}
+.seg button{border-radius:999px;padding:6px;font:800 13px Nunito,sans-serif;min-height:36px}
+.seg button.on{background:var(--sage);color:var(--sage-ink)}
+.bars{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;align-items:end;height:84px;margin-top:6px}
+.bars i{display:block;border-radius:6px 6px 3px 3px}
+.bars i.gap{height:6px!important;background:var(--edge)!important;opacity:.6}
+.axis{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink2);margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stats div{background:var(--paper2);border-radius:14px;padding:8px 8px 7px}
+.stats b{font:800 22px/1 'Baloo 2',sans-serif;display:block}
+.stats span{font-size:11px;color:var(--ink2);line-height:1.25;display:block}
+.trend{display:flex;align-items:baseline;gap:8px;font:800 27px/1 'Baloo 2',sans-serif;margin:4px 0 6px}
+.trend small{font:700 12.5px Nunito,sans-serif;color:var(--ink2)}
+.list{display:grid}
+.list button,.list div.r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 2px;border-bottom:2px dashed var(--edge);font:700 14px Nunito,sans-serif;text-align:left;min-height:42px}
+.list>:last-child{border-bottom:0}
+.list .v{color:var(--ink2);font-weight:700;font-size:12.5px;white-space:nowrap}
+.books{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.book{border-radius:6px 12px 12px 6px;padding:10px 10px 10px 14px;text-align:left;min-height:70px;color:#fff;font:800 13.5px/1.2 Nunito,sans-serif;position:relative;box-shadow:inset 6px 0 0 rgba(0,0,0,.14)}
+.book span{display:block;font:600 11.5px/1.3 Nunito,sans-serif;opacity:.9;margin-top:4px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.account{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.account b{font:800 14.5px Nunito,sans-serif;display:block}
+.danger{color:var(--sos)}
+.sosrow{background:var(--sos);color:#fff;border-radius:14px;padding:11px 12px;font:800 14px Nunito,sans-serif;width:100%;text-align:left;margin:4px 0 12px;min-height:48px}
+
+/* chat */
+#chat{position:absolute;inset:0;z-index:25;visibility:hidden;pointer-events:none}
+#chat>*{pointer-events:auto}
+#chatTop{position:absolute;left:12px;right:12px;top:var(--top);display:flex;align-items:center;justify-content:space-between;gap:8px}
+#chatTop .who{background:var(--chip);border:2px dashed var(--edge);border-radius:999px;padding:4px 12px;white-space:nowrap;text-align:center;line-height:1.15}
+#chatTop .who b{font:800 15px 'Baloo 2',sans-serif}
+#chatTop .who span{display:block;font:700 10.5px Nunito,sans-serif;color:var(--ink2)}
+.ai{font:900 10px Nunito,sans-serif;background:var(--sage);color:var(--sage-ink);border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:3px}
+#chatTop .back{background:var(--chip);border-radius:999px;padding:0 10px 0 6px;border:2px dashed var(--edge);min-height:36px}
+#chatPanel{position:absolute;left:10px;right:10px;bottom:var(--bot);height:56%}
+#chatPanel.paper{display:flex}
+#chatPanel>.in{flex:1;display:flex;flex-direction:column;padding:10px;gap:8px}
+#msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px;scrollbar-width:none}
+.msg{max-width:84%;padding:8px 12px;border-radius:16px;font:600 14px/1.4 Nunito,sans-serif}
+.msg.niko{background:var(--paper2);border-bottom-left-radius:6px;align-self:flex-start}
+.msg.me{background:var(--sage);color:var(--sage-ink);border-bottom-right-radius:6px;align-self:flex-end}
+.msg.safe{background:transparent;border:2px solid var(--sos);max-width:100%}
+.typing span{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ink2);margin:0 2px;opacity:.5}
+#tools{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;flex:none}
+#tools .chip{flex:none;white-space:nowrap;font-size:12px;padding:4px 10px;min-height:32px}
+#composer{display:flex;gap:8px;align-items:center;flex:none}
+#composer input{flex:1;height:42px;border-radius:999px;border:2px solid var(--edge);background:var(--paper);color:var(--ink);font:600 16px Nunito,sans-serif;padding:0 16px}
+#send{width:42px;height:42px;border-radius:50%;background:var(--sage);color:var(--sage-ink);display:grid;place-items:center;flex:none}
+.consent h3{font:800 17px/1.2 'Baloo 2',sans-serif;margin:2px 0 6px}
+.consent ul{margin:0 0 10px;padding-left:18px;font-size:13px;color:var(--ink2)}
+.consent li{margin-bottom:5px}
+.proto{font-size:11px;color:var(--ink2);text-align:center;margin:0}
+
+/* sos */
+#sos{top:var(--top);bottom:var(--bot);z-index:35}
+.hot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 2px;border-bottom:2px dashed var(--edge)}
+.hot:last-child{border-bottom:0}
+.hot b{display:block;font:800 14px Nunito,sans-serif}
+.hot a{color:var(--sos);font:800 15px Nunito,sans-serif;text-decoration:none;white-space:nowrap}
+.breath{display:grid;justify-items:center;gap:8px;padding:6px 0}
+.breath .ring{width:100px;height:100px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--sage) 30%,transparent)}
+.breath .dot{width:46px;height:46px;border-radius:50%;background:var(--sage)}
+.breath b{font:800 15px 'Baloo 2',sans-serif}
+
+/* followers + feedback */
+#ring{position:absolute;z-index:9;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:4px solid rgba(255,255,255,.95);box-shadow:0 0 0 3px rgba(44,93,106,.35);pointer-events:none;opacity:0}
+.float{position:absolute;z-index:9;pointer-events:none;opacity:0;font:800 22px 'Baloo 2',sans-serif;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.3)}
+#toast{position:absolute;left:50%;top:calc(var(--top) + 6px);transform:translateX(-50%);z-index:50;background:var(--ink);color:var(--paper);font:800 12.5px Nunito,sans-serif;padding:10px 16px;border-radius:14px;max-width:88%;text-align:center;opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+
+<div id="stage">
+  <aside class="about">
+    <h1>Phòng của Niko</h1>
+    <p>Bản thử giao diện mới cho ứng dụng Niko. Mọi thứ diễn ra trong một căn phòng nhỏ có chú mèo tam thể.</p>
+    <ul>
+      <li>Niko tự đi lại trong phòng, thỉnh thoảng cuộn tròn ngủ trên đệm.</li>
+      <li><b>Nhấn giữ</b> bất kỳ đâu trên sàn: Niko chạy lại chỗ bạn.</li>
+      <li><b>Chạm vào Niko</b> để mở khung trò chuyện.</li>
+      <li>Cài đặt → Chế độ hiển thị để xem căn phòng buổi tối.</li>
+    </ul>
+    <small>Số liệu, lịch sử và câu trả lời của Niko trong bản thử đều là dữ liệu mẫu. Mô hình mèo 3D: “Chonky Cat Trio” của Kanna-Nakajima (CC BY 4.0).</small>
+  </aside>
+
+  <div id="phone" data-ui="light">
+    <div id="world">
+      <svg id="bg" viewBox="0 -200 1200 1300" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <svg id="catLayer" viewBox="0 -200 1200 1300" preserveAspectRatio="none" aria-label="Niko, chú mèo tam thể"></svg>
+    </div>
+    <canvas id="cat3d" aria-hidden="true"></canvas>
+    <div id="worldFg"><svg id="fg" viewBox="0 -200 1200 1300" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+    <div id="nightTint"></div>
+    <div id="grain"></div>
+    <div id="dim"></div>
+    <div id="ring"></div>
+    <div class="float" id="heart">♥</div>
+    <div class="float" id="zzz">z z</div>
+
+    <div class="statusbar"><span>9:41</span><svg viewBox="0 0 64 12"><g fill="#fff"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="36" y="1" width="24" height="11" rx="3" fill="none" stroke="#fff" stroke-width="1.5"/><rect x="38.5" y="3.5" width="17" height="6" rx="1.5"/><rect x="61" y="4.5" width="2" height="4" rx="1"/></g></svg></div>
+
+    <!-- title -->
+    <section id="title">
+      <div id="logo">
+        <svg viewBox="0 0 300 150" width="100%" aria-label="Niko">
+          <path id="swoosh" d="M250 128 C 200 150 90 150 30 132 C 14 127 8 118 14 112" fill="none" stroke="#fffaf0" stroke-width="7" stroke-linecap="round"/>
+          <path d="M14 112 C 20 104 30 108 26 116" fill="none" stroke="#fffaf0" stroke-width="5" stroke-linecap="round"/>
+          <text id="logoText" x="6" y="112" font-family="'Baloo 2',sans-serif" font-weight="800" font-size="118" fill="#fffaf0" letter-spacing="-2">Nik</text>
+          <g id="logoO" transform="translate(228 74)">
+            <path d="M-31 -20 L-26 -52 L-6 -32 Z M31 -20 L26 -52 L6 -32 Z" fill="#fffaf0" stroke="#fffaf0" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M-24 -30 L-22 -42 L-14 -33 Z M24 -30 L22 -42 L14 -33 Z" fill="#e9a9a6"/>
+            <circle r="30" fill="none" stroke="#fffaf0" stroke-width="21"/>
+            <circle cx="-7" cy="-2" r="3.2" fill="#22385a"/><circle cx="7" cy="-2" r="3.2" fill="#22385a"/>
+            <path d="M-2.5 5 L2.5 5 L0 8 Z" fill="#d98a86"/>
+          </g>
+        </svg>
+        <div class="tag" id="tagline">Người bạn đồng hành của bạn</div>
+      </div>
+      <nav id="menu" class="ui paper" aria-label="Menu chính"><div class="in">
+        <div class="pill" id="menuPill"></div>
+        <button class="mi on" data-go="room">Vào phòng</button>
+        <button class="mi" data-go="record">Ghi lại hôm nay</button>
+        <button class="mi" data-go="settings">Cài đặt</button>
+      </div></nav>
+      <div id="titleHint" class="ui hintchip"><i>✋</i>Giữ màn hình để gọi Niko</div>
+      <button class="ui sosPill" data-open="sos">Cần hỗ trợ</button>
+    </section>
+
+    <!-- room HUD -->
+    <section id="hud">
+      <div id="ctx" class="ui"><span id="ctxText">Buổi sáng · 26° nắng</span></div>
+      <button class="ui sosPill" data-open="sos" aria-label="Cần hỗ trợ ngay">Cần hỗ trợ</button>
+      <div id="note" class="ui paper"><div class="in">
+        <div class="who" id="noteWho">NIKO · BUỔI SÁNG</div>
+        <p id="noteMsg">Ra ngoài một chút với mình nhé? Chỉ 10 phút thôi.</p>
+        <div class="row"><button class="btn" id="noteYes">Đi 10 phút</button><button class="btn ghost" id="noteLater">Để lát nữa</button></div>
+      </div></div>
+      <button id="noteMini" class="ui">Niko có lời nhắn</button>
+      <div id="roomHint" class="ui hintchip"><i>✋</i>Giữ để gọi · Chạm Niko để trò chuyện</div>
+    </section>
+
+    <nav id="dock" class="ui paper" aria-label="Thanh điều hướng" style="visibility:hidden"><div class="in">
+      <div id="dockPill"></div>
+      <button class="tab on" data-tab="room"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>Nhà</button>
+      <button class="tab" data-tab="record"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>Ghi lại</button>
+      <button class="tab" data-tab="track"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V5M16 20v-7M21 20H3"/></svg>Theo dõi</button>
+      <button class="tab" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>Cài đặt</button>
+    </div></nav>
+
+    <!-- record -->
+    <section class="sheet tabsheet" id="sh-record"><div class="paper"><div class="in">
+      <div class="sh-head"><h2>Ghi lại</h2><button class="back" data-tab="room">Về phòng</button></div>
+      <p class="sub">Hôm nay thế nào cũng được. Ghi lại một chút nếu bạn muốn.</p>
+      <div class="block"><h3>Hôm nay bạn thấy thế nào?</h3><div class="moods" id="moods"></div></div>
+      <div class="block"><h3>Hôm nay bạn ra ngoài chưa?</h3><div class="row" id="outChips"><button class="chip">Rồi, sáng nay</button><button class="chip">Chưa</button><button class="chip">Không nhớ</button></div></div>
+      <textarea id="moodNote" placeholder="Viết vài dòng nếu muốn… (không bắt buộc)"></textarea>
+      <p class="small" id="saveHint">Chạm một tâm trạng ở trên để lưu ghi chú.</p>
+      <div class="row" style="margin-top:12px"><button class="btn" id="saveMood" disabled>Lưu vào phòng</button></div>
+    </div></div></section>
+
+    <!-- track -->
+    <section class="sheet tabsheet" id="sh-track"><div class="paper"><div class="in">
+      <div class="sh-head"><h2>Theo dõi</h2><button class="back" data-tab="room">Về phòng</button></div>
+      <div class="seg" id="trackSeg"><button class="on" data-seg="journal">Nhật ký</button><button data-seg="journey">Hành trình</button></div>
+      <div id="seg-journal">
+        <p class="sub">Nhìn lại 14 ngày qua. Không xếp hạng, không so sánh.</p>
+        <div class="block"><h3>Cảm giác mỗi ngày</h3><div class="bars" id="bars"></div><div class="axis"><span>14 ngày trước</span><span>Hôm nay</span></div></div>
+        <div class="stats"><div><b>11</b><span>lần ghi cảm giác</span></div><div><b>6</b><span>việc đã làm</span></div><div><b>4</b><span>đêm ghi giấc ngủ</span></div></div>
+        <div class="block"><h3>Điểm PHQ-9 giữa hai lần đo</h3><div class="trend">12 <small>→</small> 9 <small>2 tuần</small></div><p style="margin:0">Hai tuần qua có vẻ nhẹ hơn một chút. Mình mừng cho bạn.</p><p class="small">Thang PHQ-9 - Kroenke, Spitzer &amp; Williams (2001). Nguồn: phqscreeners.com</p></div>
+        <div class="block"><h3>Kiểm tra tâm trạng</h3><p style="margin:0 0 10px;font-size:15px">Vài câu ngắn để cùng nhìn lại hai tuần qua. Bạn có thể đo lại mỗi 2 tuần.</p><div class="row"><button class="btn" data-proto>Tâm trạng (PHQ-9)</button><button class="btn ghost" data-proto>Lo âu (GAD-7)</button></div></div>
+        <div class="block"><h3>Việc bạn đã làm</h3><div class="list"><div class="r">Thở chậm cùng Niko<span class="v">Hôm nay</span></div><div class="r">Đi bộ 10 phút<span class="v">Hôm qua</span></div><div class="r">Nhắn cho một người<span class="v">3 ngày trước</span></div></div></div>
+        <p class="small" style="text-align:center">Số liệu trên là dữ liệu mẫu của bản thử.</p>
+      </div>
+      <div id="seg-journey" hidden>
+        <p class="sub">Những cuốn sổ nhỏ. Mở cuốn nào cũng được, lúc nào cũng được.</p>
+        <div class="books">
+          <button class="book" style="background:#5f8fa8" data-open="breathe">Thở cùng mình<span>4 giây vào, 6 giây ra</span></button>
+          <button class="book" style="background:#7a9a6e" data-proto>Bài neo đậu<span>5 thứ bạn nhìn thấy</span></button>
+          <button class="book" style="background:#b8735a" data-proto>Ghi lại suy nghĩ<span>Viết ra cho nhẹ</span></button>
+          <button class="book" style="background:#c79a4a" data-proto>Chọn việc theo sức<span>Việc nhỏ cũng tính</span></button>
+          <button class="book" style="background:#46658a" data-proto>Nhật ký giấc ngủ<span>Đêm qua thế nào?</span></button>
+          <button class="book" style="background:#8a6b8f" data-proto>Nhắn cho một người<span>Một tin ngắn thôi</span></button>
+        </div>
+      </div>
+    </div></div></section>
+
+    <!-- settings -->
+    <section class="sheet tabsheet" id="sh-settings"><div class="paper"><div class="in">
+      <div class="sh-head"><h2>Cài đặt</h2><button class="back" data-tab="room">Về phòng</button></div>
+      <div class="block account"><div><b>Đang dùng ẩn danh</b><span class="small" style="margin:0">Liên kết để không mất dữ liệu khi đổi máy.</span></div><button class="btn" data-proto>Liên kết với Google</button></div>
+      <div class="block"><h3>Chế độ hiển thị</h3><p class="small" style="margin:0">Buổi tối, căn phòng cũng tắt đèn theo.</p><div class="modes" id="modes"><button class="chip on" data-mode="system">Theo máy</button><button class="chip" data-mode="light">Sáng</button><button class="chip" data-mode="dark">Tối</button></div></div>
+      <div class="block"><h3>Tên người bạn nhỏ</h3><div class="row"><input id="nameInput" maxlength="16" value="Niko" style="flex:1;height:44px;border-radius:999px;border:2px solid var(--edge);background:var(--paper);color:var(--ink);font:700 16px Nunito,sans-serif;padding:0 14px" aria-label="Đổi tên"><button class="btn" id="nameSave">Đổi tên</button></div></div>
+      <div class="block list">
+        <button data-proto><span>Lời nhắn từ <span class="nm">Niko</span></span><span class="v">1 tin/ngày ›</span></button>
+        <button data-proto>Dữ liệu của bạn<span class="v">›</span></button>
+        <button data-proto>Quyền truy cập<span class="v">›</span></button>
+        <button data-proto>Kết nối với bác sĩ<span class="v">›</span></button>
+        <button data-proto>Về ứng dụng này<span class="v">›</span></button>
+        <button data-proto>Đánh giá ứng dụng<span class="v">›</span></button>
+      </div>
+      <button class="sosrow" data-open="sos">Cần hỗ trợ ngay</button>
+      <div class="block list"><button data-proto>Đăng xuất<span class="v">›</span></button><button class="danger" data-proto>Xóa tài khoản<span class="v">›</span></button></div>
+      <p class="small" style="text-align:center">Phiên bản 0.1 · <span class="nm">Niko</span> là nhân vật AI, không phải người thật.</p>
+      <p class="small" style="text-align:center">Mô hình mèo 3D dựa trên <a href="https://sketchfab.com/3d-models/chonky-cat-trio-d9a2d94179384803af7456d633283496" style="color:inherit">“Chonky Cat Trio”</a> của <a href="https://sketchfab.com/Kanna-nakajima" style="color:inherit">Kanna-Nakajima</a>, giấy phép <a href="http://creativecommons.org/licenses/by/4.0/" style="color:inherit">CC BY 4.0</a>.</p>
+    </div></div></section>
+
+    <!-- chat -->
+    <section id="chat" aria-label="Trò chuyện">
+      <div id="chatTop"><button class="back" id="chatBack"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>Về phòng</button>
+        <div class="who"><b class="nm">Niko</b><span class="ai">AI</span><span>Bạn đồng hành AI</span></div>
+        <button class="sosPill" style="position:static" data-open="sos">Cần hỗ trợ</button></div>
+      <div id="chatPanel" class="paper"><div class="in">
+        <div id="msgs"></div>
+        <div id="tools"><button class="chip" data-open="breathe">Thở cùng mình</button><button class="chip" data-proto>Ghi lại suy nghĩ</button><button class="chip" data-proto>Bài neo đậu</button><button class="chip" data-proto>Chọn việc theo sức</button><button class="chip" data-proto>Nhắn cho một người</button><button class="chip" data-proto>Khi nào nên gặp chuyên gia</button></div>
+        <form id="composer"><input id="chatInput" autocomplete="off" placeholder="Nhắn cho Niko…" aria-label="Tin nhắn"><button id="send" aria-label="Gửi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></form>
+        <p class="proto">Bản thử giao diện: câu trả lời là mẫu, chưa nối với AI.</p>
+      </div></div>
+    </section>
+
+    <!-- sos -->
+    <section class="sheet" id="sos"><div class="paper"><div class="in">
+      <div class="sh-head"><h2>Bạn không phải một mình</h2></div>
+      <p class="sub" style="color:var(--ink)">Mình ở đây với bạn. Nếu bạn đang thấy quá sức, hãy thử một trong những điều dưới đây. Không có gì phải vội.</p>
+      <div class="block"><h3>Gọi để được nghe và hỗ trợ</h3>
+        <div class="hot"><b>Đường dây nóng Ngày Mai</b><a href="tel:0963061414">096 306 1414</a></div>
+        <div class="hot"><b>BlueBlue</b><a href="tel:19009204">1900 9204</a></div>
+        <div class="hot"><b>Cấp cứu y tế</b><a href="tel:115">115</a></div>
+        <p class="small">Danh sách mẫu - cần xác nhận đơn vị và số điện thoại chính thức trước khi phát hành.</p>
+      </div>
+      <div class="block" id="breatheBlock"><h3>Thở cùng mình một chút</h3>
+        <div class="breath"><div class="ring"><div class="dot" id="bDot"></div></div><b id="bLabel">Sẵn sàng khi bạn sẵn sàng</b><button class="btn" id="bStart">Bắt đầu thở</button></div>
+        <p class="small" style="text-align:center">Hít vào 4 giây, giữ 4 giây, thở ra 6 giây. Mình thở cùng bạn.</p>
+      </div>
+      <div class="block list"><button data-proto>Nhắn cho người mình tin<span class="v">›</span></button><button data-proto>Kế hoạch an toàn của mình<span class="v">›</span></button><button data-proto>Xem tất cả nơi hỗ trợ<span class="v">›</span></button></div>
+      <div class="row" style="justify-content:center"><button class="btn ghost" id="sosClose">Đóng</button></div>
+    </div></div></section>
+
+    <div id="toast" role="status"></div>
+  </div>
+</div>
+
+<script src="vendor/gsap.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const NS = 'http://www.w3.org/2000/svg';
+const phone = $('#phone'), world = $('#world'), worldFg = $('#worldFg');
+const SW = 1200, SH = 1300, Y0 = -200, Z0 = 2;
+let W = 0, H = 0, K = 1, NAME = 'Niko';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Seeded random so the room is painted the same way every load.
+let seed = 20261202;
+const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const rr = (a, b) => a + rnd() * (b - a);
+const pick = a => a[Math.floor(rnd() * a.length)];
+
+/* ---------------- Room (background layer) ---------------- */
+function buildRoom() {
+  let s = `<defs>
+  <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#a3c6d1"/><stop offset="1" stop-color="#7ea4b5"/></linearGradient>
+  <linearGradient id="sideG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#58809a"/><stop offset="1" stop-color="#6c93a8"/></linearGradient>
+  <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f3f4"/><stop offset="1" stop-color="#9fd9e5"/></linearGradient>
+  <linearGradient id="nightG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2f57"/><stop offset="1" stop-color="#36557e"/></linearGradient>
+  <linearGradient id="floorG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9b6a6"/><stop offset="1" stop-color="#98a3a1"/></linearGradient>
+  <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe8" stop-opacity=".22"/><stop offset="1" stop-color="#fffbe8" stop-opacity="0"/></linearGradient>
+  <radialGradient id="dap"><stop offset="0" stop-color="#fffdf2" stop-opacity=".75"/><stop offset=".6" stop-color="#fffdf2" stop-opacity=".35"/><stop offset="1" stop-color="#fffdf2" stop-opacity="0"/></radialGradient>
+  <clipPath id="winClip"><rect x="296" y="-136" width="658" height="478"/></clipPath>
+  <clipPath id="floorClip"><rect x="0" y="682" width="1200" height="418"/></clipPath>
+  </defs>`;
+  // walls
+  s += `<rect y="-200" width="1200" height="900" fill="url(#wallG)"/><rect y="-200" width="1200" height="16" fill="#b9d3db"/>`;
+  s += `<path d="M0 -200H118V688L0 770Z" fill="url(#sideG)"/>`;
+  s += `<path d="M118 110 L292 70 L292 430 L118 500Z" fill="#c2dde2" opacity=".45"/>`;
+  // left picture, cut by the frame edge like the reference
+  s += `<rect x="-12" y="96" width="62" height="178" fill="#ece6d8"/><rect x="-6" y="106" width="46" height="158" fill="#c4564f"/><rect x="-6" y="190" width="46" height="74" fill="#3f6d9a"/>`;
+  // string lights along the top of the wall
+  s += `<path d="M120 -150 Q 300 -70 470 -120 T 820 -110 T 1200 -140" fill="none" stroke="#5b6f78" stroke-width="2.5"/><g id="bulbs">`;
+  for (let i = 0; i < 15; i++) { const t = i / 14, x = 140 + t * 1040, y = -150 + Math.sin(t * Math.PI * 3) * 26 + 36; s += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="16" fill="#ffe6a3" opacity=".18"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="6" fill="#ffe7a8"/>`; }
+  s += `</g>`;
+  // curtain rod
+  s += `<rect x="250" y="-186" width="740" height="10" rx="5" fill="#8a7a68"/><circle cx="250" cy="-181" r="9" fill="#8a7a68"/><circle cx="990" cy="-181" r="9" fill="#8a7a68"/>`;
+  // window: outside (day)
+  s += `<g clip-path="url(#winClip)"><g id="daySky"><rect x="290" y="-140" width="680" height="490" fill="url(#skyG)"/>`;
+  for (let i = 0; i < 26; i++) s += `<circle cx="${rr(300, 960)}" cy="${rr(140, 340)}" r="${rr(30, 70)}" fill="#bfe3b4" opacity=".55"/>`;
+  s += `</g><g id="nightSky" style="display:none"><rect x="290" y="-140" width="680" height="490" fill="url(#nightG)"/><circle cx="860" cy="70" r="26" fill="#f4efd6"/><circle cx="850" cy="64" r="26" fill="#2a4068" opacity=".0"/>`;
+  for (let i = 0; i < 30; i++) s += `<circle cx="${rr(300, 960)}" cy="${rr(-130, 200)}" r="${rr(1, 2.4)}" fill="#fff" opacity="${rr(.4, .9)}"/>`;
+  s += `</g>`;
+  // tree trunk and branches
+  s += `<g fill="none" stroke="#5c5047" stroke-linecap="round"><path d="M400 352 C 430 280 470 220 520 170 C 560 130 600 110 650 96" stroke-width="20"/><path d="M500 190 C 450 150 410 120 360 112" stroke-width="10"/><path d="M560 140 C 600 80 640 40 700 10" stroke-width="9"/><path d="M620 108 C 690 120 760 160 820 230" stroke-width="8"/><path d="M455 240 C 420 220 360 230 320 260" stroke-width="7"/></g>`;
+  // foliage clusters stamped from leaves
+  s += `<g id="leaves">`;
+  const clusters = [[360, 70, 70], [470, 40, 80], [560, 90, 75], [660, 50, 80], [760, 130, 85], [860, 70, 80], [920, 190, 70], [330, 210, 60], [720, 250, 70], [600, 220, 50], [880, 290, 60], [420, 160, 50]];
+  const greens = ['#2c6a3c', '#3c8447', '#53a04c', '#79bb56', '#a9d66a', '#d2ea86'];
+  clusters.forEach(([cx, cy, r]) => {
+    for (let i = 0; i < 46; i++) {
+      const a = rnd() * 6.283, d = Math.sqrt(rnd()) * r, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * .8;
+      const shade = Math.min(5, Math.max(0, Math.round((1 - (y - cy + r) / (2 * r)) * 4 + rr(-1, 1.6))));
+      s += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rr(7, 15).toFixed(1)}" ry="${rr(4, 8).toFixed(1)}" fill="${greens[shade]}" transform="rotate(${rr(-60, 60).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
+    }
+  });
+  s += `</g></g>`;
+  // window frame and sill
+  s += `<g fill="#e6f1f3"><rect x="270" y="-152" width="710" height="18"/><rect x="282" y="-150" width="16" height="502"/><rect x="952" y="-150" width="16" height="502"/><rect x="592" y="-150" width="16" height="502"/><rect x="282" y="334" width="686" height="18"/></g>`;
+  s += `<g fill="#b8d1d7"><rect x="296" y="-134" width="3" height="468"/><rect x="606" y="-134" width="3" height="468"/></g>`;
+  s += `<path d="M330 20 L380 20 L300 120 L300 70Z M640 30 L690 30 L612 130 L612 80Z" fill="#fff" opacity=".18"/>`;
+  s += `<rect x="268" y="350" width="714" height="18" rx="3" fill="#dceaee"/><rect x="272" y="368" width="706" height="8" fill="#5f879a" opacity=".45"/>`;
+  // gift spot on the sill (appears after a check-in)
+  s += `<g id="gift" style="display:none" transform="translate(880 350)"><path d="M-16 0 L16 0 L12 -24 L-12 -24Z" fill="#c9774f"/><rect x="-14" y="-28" width="28" height="6" rx="2" fill="#d98a5e"/><g fill="#6fae58"><ellipse cx="-6" cy="-36" rx="6" ry="11" transform="rotate(-25 -6 -36)"/><ellipse cx="6" cy="-38" rx="6" ry="12" transform="rotate(22 6 -38)"/><ellipse cx="0" cy="-44" rx="5" ry="11"/></g><circle cx="0" cy="-50" r="4" fill="#f2c45a"/></g>`;
+  // right wall: picture, notes, shelf
+  s += `<rect x="945" y="36" width="120" height="106" fill="#eef1ec"/><rect x="955" y="46" width="100" height="86" fill="#3b6caa"/><ellipse cx="1004" cy="88" rx="30" ry="14" fill="#8ccf72" transform="rotate(-20 1004 88)"/><circle cx="1026" cy="74" r="5" fill="#f2f0e0"/>`;
+  s += `<rect x="968" y="150" width="34" height="30" fill="#f4f2e6"/><rect x="972" y="156" width="26" height="3" fill="#7f99b0"/><rect x="972" y="163" width="20" height="3" fill="#7f99b0"/>`;
+  s += `<rect x="1110" y="94" width="96" height="10" fill="#7d6c5d"/><rect x="1124" y="48" width="14" height="46" rx="4" fill="#4f7fb8"/><path d="M1152 94 L1184 94 L1180 66 L1156 66Z" fill="#ebe6da"/><g fill="#5ea050"><ellipse cx="1162" cy="54" rx="6" ry="14" transform="rotate(-20 1162 54)"/><ellipse cx="1176" cy="52" rx="6" ry="15" transform="rotate(18 1176 52)"/></g>`;
+  // microwave on cabinet
+  s += `<rect x="1000" y="184" width="214" height="146" rx="10" fill="#eef0eb"/><rect x="1150" y="184" width="64" height="146" fill="#d7dcd6"/><rect x="1018" y="204" width="118" height="102" rx="7" fill="#2b3236"/><path d="M1026 214 L1060 214 L1026 260Z" fill="#fff" opacity=".1"/><circle cx="1176" cy="220" r="7" fill="#9aa4a2"/><rect x="1166" y="240" width="22" height="5" rx="2" fill="#9aa4a2"/><rect x="1166" y="252" width="22" height="5" rx="2" fill="#9aa4a2"/>`;
+  // cabinet with books
+  s += `<rect x="990" y="330" width="220" height="410" fill="#605c59"/><rect x="984" y="324" width="230" height="16" fill="#8a847c"/><rect x="1004" y="352" width="200" height="148" fill="#36363a"/><rect x="996" y="500" width="214" height="12" fill="#77716a"/>`;
+  let bx = 1010;
+  while (bx < 1112) { const w = rr(12, 20), h = rr(104, 140); s += `<rect x="${bx}" y="${500 - h}" width="${w}" height="${h}" fill="${pick(['#e9e4d3', '#3f6f8f', '#6aa08a', '#d8d2bd', '#2d4f6a', '#9cc0c8'])}"/>`; bx += w + 1.5; }
+  s += `<rect x="1118" y="384" width="86" height="116" fill="#3f88b2"/><rect x="1132" y="410" width="56" height="22" fill="#e7f1f4"/>`;
+  s += `<rect x="1006" y="522" width="94" height="208" fill="#6b6663" stroke="#57534f" stroke-width="5"/><rect x="1108" y="522" width="96" height="208" fill="#6b6663" stroke="#57534f" stroke-width="5"/><circle cx="1088" cy="620" r="5" fill="#a49d92"/><circle cx="1120" cy="620" r="5" fill="#a49d92"/>`;
+  // floor
+  s += `<rect x="0" y="682" width="1200" height="420" fill="url(#floorG)"/><path d="M118 676 H1200 V692 H118Z" fill="#6d8e9c"/>`;
+  s += `<g stroke="#7f8b88" stroke-width="2" opacity=".35">`;
+  for (let i = 0; i < 12; i++) { const y = 700 + i * i * 4 + i * 12; s += `<line x1="0" y1="${y}" x2="1200" y2="${y + 4}"/>`; }
+  s += `</g>`;
+  s += `<path d="M300 690 L860 690 L720 1100 L-40 1100Z" fill="#f6e6c6" opacity=".26"/>`;
+  // bookshelf
+  s += `<rect x="280" y="452" width="538" height="238" fill="#4b3c33"/><rect x="292" y="462" width="514" height="218" fill="#2e2723"/><rect x="270" y="440" width="558" height="18" rx="3" fill="#765f4e"/><rect x="270" y="440" width="558" height="4" fill="#937a64"/><rect x="286" y="560" width="526" height="13" fill="#6a5545"/><rect x="284" y="678" width="530" height="14" fill="#5c4a3d"/>`;
+  const bookC = ['#2f5d7c', '#ece6d2', '#3e7d6e', '#c7604c', '#efc46e', '#6e90b2', '#244a5e', '#a8c7b7', '#f4f1e8', '#40597a', '#8fb4cf', '#d8c9a5'];
+  bx = 298;
+  while (bx < 796) { const w = rr(9, 19), h = rr(68, 94), c = pick(bookC); s += `<rect x="${bx.toFixed(1)}" y="${(560 - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${c}"/><rect x="${bx.toFixed(1)}" y="${(560 - h + 10).toFixed(1)}" width="${w.toFixed(1)}" height="3" fill="#000" opacity=".12"/>`; bx += w + rr(.5, 2.5); }
+  bx = 298;
+  while (bx < 404) { const w = rr(10, 18), h = rr(72, 96); s += `<rect x="${bx.toFixed(1)}" y="${(678 - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${pick(bookC)}"/>`; bx += w + 1.2; }
+  s += `<rect x="416" y="592" width="168" height="86" fill="#e8eef0"/><rect x="560" y="592" width="24" height="86" fill="#c9d4d8"/><rect x="440" y="606" width="96" height="28" fill="#5e8bbd"/><rect x="448" y="614" width="60" height="4" fill="#fff"/><rect x="448" y="622" width="40" height="4" fill="#fff"/>`;
+  s += `<rect x="622" y="586" width="182" height="92" fill="#2b5559"/><rect x="622" y="586" width="182" height="10" fill="#3d6e71"/>`;
+  // shelf top items
+  [['#ebe6d3', 126], ['#86b6a6', 118], ['#4a6f9a', 122], ['#f0d38a', 112], ['#eeeadf', 120]].forEach(([c, w], i) => { s += `<rect x="${384 - w / 2 + (i % 2) * 6}" y="${428 - i * 12}" width="${w}" height="12" fill="${c}"/>`; });
+  s += `<rect x="456" y="420" width="80" height="20" fill="#edf0ea"/><rect x="460" y="426" width="70" height="2" fill="#c3ccc6"/><rect x="546" y="416" width="20" height="24" rx="3" fill="#f2f2ea"/><rect x="580" y="410" width="66" height="30" rx="3" fill="#2a7d9f"/><rect x="576" y="404" width="74" height="9" rx="2" fill="#3a92b4"/>`;
+  s += `<path d="M676 392 L752 392 L742 442 L686 442Z" fill="#b5643f"/><rect x="670" y="386" width="88" height="12" rx="3" fill="#c9774f"/>`;
+  s += `<g fill="#4f9a45">`;
+  [[-40, 46], [-18, 58], [0, 66], [20, 56], [42, 44], [-58, 30], [60, 32]].forEach(([a, l]) => { s += `<ellipse cx="714" cy="${386 - l / 2}" rx="${l * .2}" ry="${l / 2}" transform="rotate(${a} 714 386)" fill="${pick(['#4f9a45', '#76b852', '#3d8040'])}"/>`; });
+  s += `</g>`;
+  // red case leaning behind the bed, green hamper
+  s += `<path d="M226 404 C 230 392 280 390 286 402 L 290 688 L 222 688Z" fill="#8b3a44"/><path d="M262 400 L286 402 L290 688 L268 688Z" fill="#6c2a34"/>`;
+  s += `<path d="M830 420 C 860 402 940 402 962 424 L 966 690 L 834 690Z" fill="#a3cfa8"/><path d="M870 420 L880 690 M920 414 L926 690" stroke="#86b88d" stroke-width="5"/>`;
+  // fan (blades spin)
+  s += `<ellipse cx="955" cy="724" rx="50" ry="13" fill="#e4f0f2"/><ellipse cx="955" cy="720" rx="42" ry="9" fill="#cfe3e7"/><rect x="947" y="602" width="13" height="120" fill="#d9e9ec"/>`;
+  s += `<circle cx="952" cy="560" r="84" fill="#c4ecf2" opacity=".35"/><g id="blades">`;
+  for (let i = 0; i < 3; i++) s += `<ellipse cx="952" cy="520" rx="22" ry="38" fill="#74ccd9" opacity=".9" transform="rotate(${i * 120} 952 560)"/>`;
+  s += `</g><g fill="none" stroke="#45aabd"><circle cx="952" cy="560" r="84" stroke-width="6"/><circle cx="952" cy="560" r="62" stroke-width="2.5" opacity=".8"/><circle cx="952" cy="560" r="40" stroke-width="2.5" opacity=".8"/>`;
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; s += `<line x1="952" y1="560" x2="${952 + Math.cos(a) * 84}" y2="${560 + Math.sin(a) * 84}" stroke-width="1.6" opacity=".7"/>`; }
+  s += `</g><circle cx="952" cy="560" r="15" fill="#3a9db2"/><circle cx="948" cy="556" r="5" fill="#bfe9f0"/><rect x="930" y="700" width="16" height="8" rx="2" fill="#45aabd"/>`;
+  // left bed
+  s += `<path d="M-10 640 L210 614 C 226 616 232 630 230 650 L230 706 L-10 742Z" fill="#e7eff2"/><rect x="196" y="702" width="18" height="70" fill="#7b6551"/>`;
+  s += `<path d="M-10 500 C 60 486 160 490 212 518 C 236 540 236 600 228 640 C 160 660 60 672 -10 692Z" fill="#2f6189"/>`;
+  s += `<path d="M10 520 C 70 508 150 512 196 534 C 170 560 90 566 10 572Z" fill="#5d93b8" opacity=".75"/><path d="M40 600 C 90 590 150 594 200 610" fill="none" stroke="#244f72" stroke-width="7" stroke-linecap="round"/><path d="M20 640 C 80 630 130 632 170 640" fill="none" stroke="#244f72" stroke-width="5" stroke-linecap="round"/>`;
+  // slippers
+  s += `<g transform="translate(250 1010) rotate(-12)"><ellipse rx="34" ry="14" fill="#e9b9a4"/><path d="M-6 -13 A 24 14 0 0 1 32 -2 L 32 6 L -6 6Z" fill="#d4876e"/></g><g transform="translate(330 1030) rotate(8)"><ellipse rx="34" ry="14" fill="#e9b9a4"/><path d="M-6 -13 A 24 14 0 0 1 32 -2 L 32 6 L -6 6Z" fill="#d4876e"/></g>`;
+  // rug + cushion
+  s += `<path d="M150 868 L262 702 L858 705 L812 878Z" fill="#dfe9ee"/><path d="M170 852 L270 712 L846 714 L804 862Z" fill="none" stroke="#bcd2dc" stroke-width="6"/>`;
+  s += `<g stroke="#e9f0f3" stroke-width="3">`;
+  for (let x = 156; x < 812; x += 11) { const t = (x - 150) / 662, y = 868 + t * 10; s += `<line x1="${x}" y1="${y}" x2="${x - 2}" y2="${y + 12}"/>`; }
+  s += `</g>`;
+  s += `<ellipse cx="584" cy="746" rx="190" ry="50" fill="#c46c8a"/><ellipse cx="584" cy="740" rx="178" ry="42" fill="#d68aa4"/><ellipse cx="584" cy="740" rx="120" ry="27" fill="none" stroke="#c97894" stroke-width="3" opacity=".6"/>`;
+  // sunlight: beams and leaf dapples
+  s += `<path d="M300 -140 L600 -140 L900 1100 L120 1100Z" fill="url(#beam)"/>`;
+  s += `<g clip-path="url(#floorClip)" id="dapFloor">`;
+  for (let i = 0; i < 64; i++) { const x = rr(30, 760), y = rr(700, 1090); s += `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${rr(14, 40).toFixed(0)}" ry="${rr(6, 14).toFixed(0)}" fill="url(#dap)"/>`; }
+  s += `</g><g id="dapWall">`;
+  for (let i = 0; i < 18; i++) s += `<ellipse cx="${rr(130, 280).toFixed(0)}" cy="${rr(130, 460).toFixed(0)}" rx="${rr(8, 20).toFixed(0)}" ry="${rr(10, 24).toFixed(0)}" fill="url(#dap)"/>`;
+  s += `</g>`;
+  // curtains on top of everything in the back layer
+  s += `<g id="curtR"><path d="M772 -176 L966 -176 L966 0 C 970 120 978 260 992 412 L792 414 C 786 280 778 140 772 0Z" fill="#d6f0f4" opacity=".62"/><g stroke="#fff" stroke-width="10" opacity=".45" fill="none"><path d="M806 -176 L806 0 C 810 140 816 280 822 412"/><path d="M864 -176 L864 0 C 868 140 874 280 884 412"/><path d="M926 -176 L926 0 C 930 140 940 280 954 412"/></g></g>`;
+  s += `<g id="curtL"><path d="M300 -176 L470 -176 L470 0 C 456 90 430 170 362 236 C 300 296 200 350 70 432 C 92 362 108 334 118 302 C 74 282 62 244 72 212 C 152 170 242 92 300 0 L300 -176Z" fill="#cdeaf0" opacity=".7"/><g stroke="#fff" fill="none" opacity=".5" stroke-width="8"><path d="M330 -176 L330 10 C 300 120 220 220 110 300"/><path d="M400 -176 L400 10 C 380 120 300 240 160 360"/></g>`;
+  for (let i = 0; i < 12; i++) s += `<ellipse cx="${rr(120, 400).toFixed(0)}" cy="${rr(40, 300).toFixed(0)}" rx="${rr(6, 14).toFixed(0)}" ry="${rr(8, 16).toFixed(0)}" fill="url(#dap)"/>`;
+  s += `</g>`;
+  // night extras: moonlight patch
+  s += `<path id="moonPatch" style="display:none" d="M360 720 L760 720 L700 940 L240 940Z" fill="#cfe2ff" opacity=".12"/>`;
+  $('#bg').innerHTML = s;
+  // foreground: right bed
+  $('#fg').innerHTML = `<path d="M650 1110 C 652 960 656 840 680 756 C 760 740 980 730 1214 724 L1214 1110Z" fill="#1e4b77"/><path d="M652 1110 C 654 1000 656 930 662 880 L700 880 L700 1110Z" fill="#163d63"/>
+  <path d="M690 758 C 800 746 1000 736 1214 732 L1214 792 C 1000 802 820 814 700 834Z" fill="#2c6597" opacity=".75"/>
+  <g fill="none" stroke="#153a5f" stroke-width="7" stroke-linecap="round" opacity=".75"><path d="M720 880 C 820 850 920 852 1010 870"/><path d="M820 930 C 900 900 1000 900 1100 920"/><path d="M1060 790 C 1100 800 1150 800 1210 790"/></g>
+  <path d="M684 760 C 700 758 720 757 740 756" stroke="#6fa0c8" stroke-width="4" stroke-linecap="round" opacity=".6"/>`;
+}
+
+/* ---------------- Niko the calico cat ---------------- */
+const FUR = '#f6f1e8', FUR_SH = '#cfd4da', ORA = '#d98a4c', DARK = '#4a3a33', LINE = 'rgba(66,52,50,.42)', PINK = '#e7a3a2';
+function legSVG(id, hx, hy, far, back) {
+  const c = far ? FUR_SH : FUR, tw = back ? 13 : 9;
+  return `<g transform="translate(${hx} ${hy})"><g id="${id}a">
+    <path d="M${-tw} -10 Q0 -16 ${tw} -10 L${back ? 8 : 6.5} 31 Q0 35 ${back ? -8 : -6.5} 31Z" fill="${c}" stroke="${LINE}" stroke-width="1.6"/>
+    <g id="${id}b" transform="translate(0 30)"><path d="M-6 0 L6 0 L5.2 27 L-5.2 27Z" fill="${c}" stroke="${LINE}" stroke-width="1.6"/>
+    <ellipse cx="3.5" cy="28" rx="9" ry="5.6" fill="${c}" stroke="${LINE}" stroke-width="1.6"/></g></g></g>`;
+}
+function buildCat() {
+  const walk = `<g id="pWalk">
+    <path id="tailW" fill="none" stroke="${DARK}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="tailW2" fill="none" stroke="${ORA}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    ${legSVG('lBF', -56, -62, 1, 1)}${legSVG('lFF', 50, -62, 1, 0)}
+    <g id="wBody">
+      <clipPath id="bodyClip"><path id="bodyPath" d="M-90 -78 C -94 -102 -60 -110 -20 -106 C 20 -103 52 -106 72 -93 C 88 -82 86 -58 72 -50 C 40 -40 -20 -42 -62 -46 C -86 -48 -92 -62 -90 -78Z"/></clipPath>
+      <use href="#bodyPath" fill="${FUR}"/>
+      <g clip-path="url(#bodyClip)">
+        <path d="M-100 -54 C -40 -40 40 -38 90 -50 L90 -30 L-100 -30Z" fill="${FUR_SH}" opacity=".8"/>
+        <path d="M-96 -84 C -76 -112 -18 -114 -4 -100 C -14 -86 -46 -78 -88 -70Z" fill="${ORA}"/>
+        <path d="M-8 -108 C 14 -112 40 -108 48 -100 C 34 -90 8 -88 -6 -94Z" fill="${DARK}"/>
+        <path d="M-70 -104 C -60 -110 -44 -110 -38 -104 C -48 -98 -62 -96 -70 -98Z" fill="${DARK}"/>
+      </g>
+      <use href="#bodyPath" fill="none" stroke="${LINE}" stroke-width="1.8"/>
+    </g>
+    ${legSVG('lBN', -54, -60, 0, 1)}${legSVG('lFN', 52, -60, 0, 0)}
+    <g id="wHead" transform="translate(64 -90)"><g id="wHeadR">
+      <path d="M8 -30 L13 -62 L32 -40Z" fill="${DARK}" stroke="${LINE}" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M30 -40 L45 -64 L54 -34Z" fill="${ORA}" stroke="${LINE}" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M36 -42 L44 -56 L49 -38Z" fill="${PINK}"/>
+      <circle cx="32" cy="-14" r="31" fill="${FUR}" stroke="${LINE}" stroke-width="1.8"/>
+      <path d="M2 -24 C 6 -44 30 -48 38 -38 C 30 -30 22 -22 10 -8 C 4 -10 0 -16 2 -24Z" fill="${DARK}"/>
+      <path d="M44 -42 C 54 -40 62 -30 62 -22 C 54 -26 48 -30 42 -36Z" fill="${ORA}"/>
+      <ellipse cx="54" cy="-2" rx="14" ry="11" fill="${FUR}"/>
+      <g id="wEye" transform="translate(44 -16)"><ellipse rx="4.6" ry="5.6" fill="#2e2a27"/><circle cx="1.4" cy="-2" r="1.5" fill="#fff"/></g>
+      <path d="M63 -8 L68 -6 L64 -3Z" fill="#c9837f"/>
+      <path d="M64 -1 C 62 4 58 5 55 3" fill="none" stroke="${LINE}" stroke-width="1.6" stroke-linecap="round"/>
+      <g stroke="#9a8f88" stroke-width="1.2" stroke-linecap="round"><line x1="58" y1="-2" x2="86" y2="-8"/><line x1="58" y1="1" x2="86" y2="2"/></g>
+      <ellipse cx="38" cy="-2" rx="6" ry="3.5" fill="#f0b5b0" opacity=".45"/>
+    </g></g>
+  </g>`;
+  const sit = `<g id="pSit" style="display:none">
+    <path id="tailS" d="M-30 -6 C -70 -10 -76 -40 -60 -54" fill="none" stroke="${DARK}" stroke-width="13" stroke-linecap="round"/>
+    <path d="M-42 0 C -52 -34 -42 -78 -16 -96 C -2 -104 18 -104 30 -94 C 52 -76 58 -34 46 0Z" fill="${FUR}" stroke="${LINE}" stroke-width="1.8"/>
+    <path d="M-42 0 C -50 -26 -46 -50 -30 -66 C -14 -54 -8 -30 -12 0Z" fill="${ORA}"/>
+    <path d="M24 -96 C 40 -86 50 -66 50 -50 C 38 -56 28 -70 20 -84Z" fill="${DARK}"/>
+    <path d="M-40 -2 C -10 4 20 4 44 -2 L44 4 L-40 4Z" fill="${FUR_SH}"/>
+    <rect x="-12" y="-62" width="14" height="62" rx="7" fill="${FUR}" stroke="${LINE}" stroke-width="1.6"/>
+    <rect x="8" y="-62" width="14" height="62" rx="7" fill="${FUR}" stroke="${LINE}" stroke-width="1.6"/>
+    <ellipse cx="-5" cy="-2" rx="9" ry="5" fill="${FUR}" stroke="${LINE}" stroke-width="1.4"/><ellipse cx="15" cy="-2" rx="9" ry="5" fill="${FUR}" stroke="${LINE}" stroke-width="1.4"/>
+    <path d="M-30 -4 C -10 6 30 6 52 -6" fill="none" stroke="${DARK}" stroke-width="12" stroke-linecap="round"/>
+    <path d="M30 -2 C 40 -2 50 -6 54 -10" fill="none" stroke="${ORA}" stroke-width="12" stroke-linecap="round"/>
+    <g id="sHead" transform="translate(4 -112)">
+      <path d="M-30 -14 L-27 -50 L-6 -30Z" fill="${DARK}" stroke="${LINE}" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M30 -14 L27 -50 L6 -30Z" fill="${ORA}" stroke="${LINE}" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M-24 -22 L-23 -40 L-12 -29Z M24 -22 L23 -40 L12 -29Z" fill="${PINK}" opacity=".85"/>
+      <ellipse cx="0" cy="0" rx="36" ry="32" fill="${FUR}" stroke="${LINE}" stroke-width="1.8"/>
+      <path d="M-36 -4 C -36 -26 -16 -34 -4 -32 C -8 -20 -14 -8 -26 6 C -32 4 -36 2 -36 -4Z" fill="${DARK}"/>
+      <path d="M14 -30 C 26 -28 34 -18 35 -8 C 26 -12 18 -20 14 -30Z" fill="${ORA}"/>
+      <g id="sEyes"><g id="sEyeL" transform="translate(-13 -2)"><ellipse rx="5" ry="6.2" fill="#2e2a27"/><circle cx="1.5" cy="-2.2" r="1.7" fill="#fff"/></g>
+      <g id="sEyeR" transform="translate(13 -2)"><ellipse rx="5" ry="6.2" fill="#2e2a27"/><circle cx="1.5" cy="-2.2" r="1.7" fill="#fff"/></g></g>
+      <g id="sHappy" style="display:none" fill="none" stroke="#2e2a27" stroke-width="3" stroke-linecap="round"><path d="M-19 -1 Q-13 -8 -7 -1"/><path d="M7 -1 Q13 -8 19 -1"/></g>
+      <path d="M-3.5 8 L3.5 8 L0 12Z" fill="#c9837f"/>
+      <path d="M0 12 C -2 16 -6 16 -8 14 M0 12 C 2 16 6 16 8 14" fill="none" stroke="${LINE}" stroke-width="1.6" stroke-linecap="round"/>
+      <g stroke="#9a8f88" stroke-width="1.2" stroke-linecap="round"><line x1="-14" y1="10" x2="-44" y2="6"/><line x1="-14" y1="14" x2="-44" y2="18"/><line x1="14" y1="10" x2="44" y2="6"/><line x1="14" y1="14" x2="44" y2="18"/></g>
+      <ellipse cx="-20" cy="10" rx="6" ry="3.5" fill="#f0b5b0" opacity=".5"/><ellipse cx="20" cy="10" rx="6" ry="3.5" fill="#f0b5b0" opacity=".5"/>
+    </g>
+  </g>`;
+  const sleep = `<g id="pSleep" style="display:none"><g id="sleepBreath">
+    <path d="M-118 -2 C -132 -44 -92 -86 -18 -88 C 56 -90 108 -64 114 -28 C 116 -6 104 0 92 0Z" fill="${FUR}" stroke="${LINE}" stroke-width="1.8"/>
+    <path d="M-116 -20 C -110 -60 -70 -84 -30 -86 C -36 -64 -60 -44 -100 -30Z" fill="${ORA}"/>
+    <path d="M-20 -88 C 20 -90 54 -82 66 -70 C 40 -60 10 -60 -14 -68Z" fill="${DARK}"/>
+    <path d="M-70 -40 C -60 -50 -40 -50 -34 -40 C -44 -32 -62 -32 -70 -40Z" fill="${DARK}"/>
+    <path d="M-110 -6 C -60 8 30 8 84 -2" fill="none" stroke="${FUR_SH}" stroke-width="8" stroke-linecap="round"/>
+    <path d="M-104 -4 C -80 10 -30 12 20 6" fill="none" stroke="${DARK}" stroke-width="13" stroke-linecap="round"/>
+    <path d="M20 6 C 34 4 44 2 52 -2" fill="none" stroke="${ORA}" stroke-width="12" stroke-linecap="round"/>
+    <g transform="translate(76 -30)">
+      <path d="M-26 -18 L-34 -40 L-10 -30Z" fill="${DARK}" stroke="${LINE}" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M8 -32 L22 -46 L26 -22Z" fill="${ORA}" stroke="${LINE}" stroke-width="1.6" stroke-linejoin="round"/>
+      <ellipse cx="0" cy="0" rx="34" ry="28" fill="${FUR}" stroke="${LINE}" stroke-width="1.8"/>
+      <path d="M-34 -2 C -32 -22 -14 -30 -2 -28 C -8 -14 -16 -4 -28 8Z" fill="${DARK}"/>
+      <path d="M12 -26 C 24 -22 32 -12 33 -2 C 24 -8 16 -16 12 -26Z" fill="${ORA}"/>
+      <path d="M-14 2 Q-9 6 -4 2 M8 2 Q13 6 18 2" fill="none" stroke="#2e2a27" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M1 10 L6 10 L3.5 13Z" fill="#c9837f"/>
+      <ellipse cx="22" cy="10" rx="5" ry="3" fill="#f0b5b0" opacity=".5"/>
+    </g>
+    <ellipse cx="40" cy="-4" rx="12" ry="6" fill="${FUR}" stroke="${LINE}" stroke-width="1.4"/>
+  </g></g>`;
+  $('#catLayer').innerHTML = `<g id="cat"><ellipse id="catShadow" cx="0" cy="2" rx="78" ry="11" fill="#2a3b48" opacity=".22"/><g id="catSquash">${walk}${sit}${sleep}</g></g>`;
+}
+
+/* ---------------- Cat behaviour ---------------- */
+const CUSHION = [600, 744];
+const cat = { x: 470, y: 770, dir: 1, pose: 'walk', moving: false, run: false, tx: 0, ty: 0, phase: 0, cb: null, mode: 'wander', timer: 1.2, t: 0, n: 0 };
+let catG, parts = {};
+function clampWalk(x, y) {
+  y = Math.min(Math.max(y, 712), state.mode === 'title' ? 980 : 930);
+  x = Math.min(Math.max(x, 280), 900);
+  if (x > 650) y = Math.min(y, 740);
+  return [x, y];
+}
+const scaleAt = y => .8 + (y - 700) * .0019;
+function setPose(p) {
+  if (cat.pose === p) return;
+  cat.pose = p;
+  parts.walk.style.display = p === 'walk' ? '' : 'none';
+  parts.sit.style.display = p === 'sit' ? '' : 'none';
+  parts.sleep.style.display = p === 'sleep' ? '' : 'none';
+  parts.shadow.setAttribute('rx', p === 'sleep' ? 122 : p === 'sit' ? 56 : 78);
+  if (!reduce) gsap.fromTo(parts.squash, { scaleY: .9, scaleX: 1.06 }, { scaleY: 1, scaleX: 1, duration: .35, ease: 'back.out(3)', svgOrigin: '0 0' });
+  $('#zzz').style.opacity = 0;
+}
+function goTo(x, y, run, cb) {
+  [cat.tx, cat.ty] = clampWalk(x, y);
+  cat.run = run; cat.moving = true; cat.cb = cb; setPose('walk');
+}
+function nextWander() {
+  cat.n++;
+  if (cat.n % 4 === 0) {
+    goTo(CUSHION[0], CUSHION[1], false, () => { cat.dir = 1; setPose('sleep'); cat.timer = rr(10, 16); });
+  } else {
+    goTo(rr(300, 880), rr(715, 920), false, () => { setPose('sit'); cat.timer = rr(2.5, 5); });
+  }
+}
+function comeTo(x, y) {
+  cat.mode = 'come';
+  goTo(x, y, true, () => {
+    cat.dir = cat.x < curFocusWorldX() ? 1 : -1;
+    setPose('sit'); happy(1600); popFloat('#heart');
+    cat.mode = 'wander'; cat.timer = 4.5;
+  });
+}
+function happy(ms) {
+  parts.happy.style.display = ''; parts.eyes.style.display = 'none';
+  setTimeout(() => { parts.happy.style.display = 'none'; parts.eyes.style.display = ''; }, ms);
+}
+function tailPath(base, angles, seg) {
+  let x = base[0], y = base[1], pts = [[x, y]], a = 0;
+  angles.forEach(d => { a = d; x += Math.cos(a) * seg; y += Math.sin(a) * seg; pts.push([x, y]); });
+  let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for (let i = 1; i < pts.length - 1; i++) { const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; d += ` Q${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`; }
+  const L = pts[pts.length - 1]; d += ` L${L[0].toFixed(1)} ${L[1].toFixed(1)}`;
+  return d;
+}
+const R = Math.PI / 180;
+function renderCat() {
+  const s = scaleAt(cat.y);
+  catG.setAttribute('transform', `translate(${cat.x.toFixed(1)} ${cat.y.toFixed(1)}) scale(${(s * cat.dir).toFixed(3)} ${s.toFixed(3)})`);
+  if (cat.pose === 'walk') {
+    const p = cat.phase, A = cat.run ? 34 : 22, B = cat.run ? 46 : 30;
+    const set = (id, o) => {
+      const th = A * Math.sin(p + o), lift = B * Math.max(0, -Math.cos(p + o));
+      parts[id + 'a'].setAttribute('transform', `rotate(${th.toFixed(1)})`);
+      parts[id + 'b'].setAttribute('transform', `translate(0 30) rotate(${lift.toFixed(1)})`);
+    };
+    set('lFN', 0); set('lBF', 0); set('lFF', Math.PI); set('lBN', Math.PI);
+    const bob = cat.moving ? -Math.abs(Math.sin(p)) * (cat.run ? 5 : 2.5) : 0;
+    parts.wBody.setAttribute('transform', `translate(0 ${bob.toFixed(1)})${cat.run ? ' scale(1.05 .97)' : ''}`);
+    parts.wHead.setAttribute('transform', `translate(64 ${(-90 + bob * .6).toFixed(1)}) rotate(${(Math.sin(p * 2) * 2).toFixed(1)})`);
+    const sw = Math.sin(cat.t * 3) * 10;
+    const ang = cat.run ? [196, 200, 206, 214] : [222, 246, 268 + sw * .6, 292 + sw];
+    const d = tailPath([-86, -80 + bob], ang.map(a => a * R), 22);
+    parts.tailW.setAttribute('d', d);
+    parts.tailW2.setAttribute('d', tailPath([-86, -80 + bob], ang.slice(0, 2).map(a => a * R), 22));
+  } else if (cat.pose === 'sit') {
+    const sw = Math.sin(cat.t * 1.6) * 6;
+    parts.tailS.setAttribute('d', `M-30 -6 C -70 -10 ${-78 + sw} -40 ${-62 + sw} -56`);
+    parts.sHead.setAttribute('transform', `translate(4 -112) rotate(${(Math.sin(cat.t * .7) * 4).toFixed(1)})`);
+  }
+}
+function updateCat(dt) {
+  cat.t += dt;
+  if (cat.moving) {
+    const dx = cat.tx - cat.x, dy = cat.ty - cat.y, d = Math.hypot(dx, dy), v = cat.run ? 330 : 82;
+    if (d <= v * dt || d < 1) {
+      cat.x = cat.tx; cat.y = cat.ty; cat.moving = false;
+      const cb = cat.cb; cat.cb = null; if (cb) cb(); else setPose('sit');
+    } else {
+      cat.x += dx / d * v * dt; cat.y += dy / d * v * dt;
+      if (Math.abs(dx) > 4) cat.dir = dx > 0 ? 1 : -1;
+      cat.phase += v * dt / (cat.run ? 30 : 24);
+    }
+  } else if (cat.mode === 'wander' && cat.timer > 0) {
+    cat.timer -= dt;
+    if (cat.timer <= 0) nextWander();
+  }
+  renderCat();
+}
+
+/* ---------------- Camera ---------------- */
+const cam = { x: 0, y: 0, z: 1, chat: false };
+const curFocusWorldX = () => (cam.x + W / 2) / (K * cam.z);
+function layout() {
+  W = phone.clientWidth; H = phone.clientHeight;
+  K = Math.max(H / SH, W / SW);
+  [world, worldFg].forEach(el => { el.style.width = SW * K * Z0 + 'px'; el.style.height = SH * K * Z0 + 'px'; });
+  cam.x = clamp(cat.x * K - W / 2, 0, SW * K - W); cam.y = 0;
+}
+const clamp = (v, a, b) => Math.min(Math.max(v, a), Math.max(a, b));
+function updateCam(dt) {
+  const z = cam.z, sx = cat.x * K * z;
+  const fx = state.mode === 'title' ? W * .5 : W * .5;
+  let tx = sx - fx, ty = 0;
+  if (cam.chat) ty = (cat.y - 70 - Y0) * K * z - H * .27;
+  tx = clamp(tx, 0, SW * K * z - W); ty = clamp(ty, 0, SH * K * z - H * (cam.chat ? .45 : 1));
+  const f = Math.min(1, dt * (cam.chat ? 4 : 1.4));
+  cam.x += (tx - cam.x) * f; cam.y += (ty - cam.y) * f;
+  worldFg.style.transform = world.style.transform = `translate(${(-cam.x).toFixed(1)}px,${(-cam.y).toFixed(1)}px) scale(${(z / Z0).toFixed(4)})`;
+}
+function worldToScreen(wx, wy) { return [wx * K * cam.z - cam.x, (wy - Y0) * K * cam.z - cam.y]; }
+function screenToWorld(sx, sy) { return [(sx + cam.x) / (K * cam.z), (sy + cam.y) / (K * cam.z) + Y0]; }
+function headScreen() {
+  const s = scaleAt(cat.y), hy = cat.pose === 'sleep' ? 80 : 160;
+  return worldToScreen(cat.x + cat.dir * (cat.pose === 'sleep' ? 70 : 20) * s, cat.y - hy * s);
+}
+function popFloat(sel) {
+  const el = $(sel), [x, y] = headScreen();
+  gsap.killTweensOf(el);
+  gsap.fromTo(el, { x: x - 8, y: y - 10, opacity: 0, scale: .4 }, { y: y - 52, opacity: 1, scale: 1, duration: .5, ease: 'back.out(2)' });
+  gsap.to(el, { opacity: 0, y: y - 80, delay: 1.1, duration: .6 });
+}
+function sleepZ() {
+  if (cat.pose !== 'sleep') return;
+  const el = $('#zzz'), [x, y] = headScreen();
+  gsap.fromTo(el, { x: x, y: y, opacity: 0 }, { x: x + 14, y: y - 46, opacity: .95, duration: 1.4, ease: 'sine.out', onComplete: () => gsap.to(el, { opacity: 0, duration: .5 }) });
+}
+
+/* ---------------- Theme ---------------- */
+const state = { mode: 'title', theme: 'system', tab: 'room' };
+function applyTheme() {
+  let dark;
+  if (state.theme === 'system') {
+    const rt = document.documentElement.dataset.theme;
+    dark = rt ? rt === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  } else dark = state.theme === 'dark';
+  phone.dataset.ui = dark ? 'dark' : 'light';
+  $('#daySky').style.display = dark ? 'none' : '';
+  $('#nightSky').style.display = dark ? '' : 'none';
+  ['#dapFloor', '#dapWall'].forEach(s => $(s).style.display = dark ? 'none' : '');
+  $('#moonPatch').style.display = dark ? '' : 'none';
+  updateContext(dark);
+}
+function updateContext(dark) {
+  const h = new Date().getHours();
+  const part = dark ? 'Buổi tối muộn' : h < 11 ? 'Buổi sáng' : h < 17 ? 'Buổi chiều' : 'Chập tối';
+  $('#ctxText').textContent = dark ? `${part} · 22° trời quang` : `${part} · 26° nắng`;
+  $('#noteWho').textContent = `${NAME.toUpperCase()} · ${part.toUpperCase()}`;
+  if (!noteDeferred) $('#noteMsg').textContent = dark ? 'Khuya rồi. Nghe tiếng đêm một chút rồi mình đi ngủ nhé.' : 'Ra ngoài một chút với mình nhé? Chỉ 10 phút thôi.';
+  $('#noteYes').textContent = dark ? `Thở chậm cùng ${NAME}` : 'Đi 10 phút';
+  $('#noteLater').textContent = dark ? 'Chỉ ngồi im một lát' : 'Để lát nữa';
+}
+new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+
+/* ---------------- UI helpers ---------------- */
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg;
+  gsap.killTweensOf(t);
+  gsap.fromTo(t, { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: .3 });
+  gsap.to(t, { opacity: 0, delay: 2.6, duration: .4 });
+}
+function movePill(pill, btn, box, vertical) {
+  const b = btn.getBoundingClientRect(), r = box.getBoundingClientRect();
+  if (vertical) gsap.to(pill, { y: b.top - r.top, height: b.height, top: 0, duration: .35, ease: 'back.out(1.6)' });
+  else gsap.to(pill, { x: b.left - r.left, width: b.width, left: 0, duration: .35, ease: 'back.out(1.6)' });
+}
+
+/* ---------------- Title → room ---------------- */
+function placeMenuPill(btn, instant) {
+  const box = $('#menu .in'), pill = $('#menuPill');
+  const b = btn.getBoundingClientRect(), r = box.getBoundingClientRect(), sc = r.height / box.offsetHeight || 1;
+  const y = (b.top - r.top) / sc, h = b.height / sc;
+  if (instant) gsap.set(pill, { top: 0, y, height: h }); else gsap.to(pill, { top: 0, y, height: h, duration: .3, ease: 'back.out(1.7)' });
+  $$('.mi').forEach(m => m.classList.toggle('on', m === btn));
+}
+function enterRoom(then) {
+  if (state.mode !== 'title') { then && then(); return; }
+  state.mode = 'room';
+  const tl = gsap.timeline();
+  tl.to('#logo', { y: -40, opacity: 0, duration: .45, ease: 'power2.in' })
+    .to('#menu', { scale: .85, opacity: 0, duration: .35, ease: 'power2.in', transformOrigin: '50% 50%' }, '<.05')
+    .to('#titleHint,#title .sosPill', { opacity: 0, duration: .25 }, '<')
+    .set('#title', { display: 'none' })
+    .set('#hud,#dock', { visibility: 'visible' })
+    .from('#ctx,#hud .sosPill', { y: -20, opacity: 0, duration: .4, stagger: .06, ease: 'back.out(2)' })
+    .from('#note', { y: -24, opacity: 0, duration: .45, ease: 'back.out(1.6)' }, '<.1')
+    .from('#dock', { y: 90, duration: .55, ease: 'back.out(1.4)' }, '<')
+    .from('#roomHint', { opacity: 0, y: 10, duration: .4 }, '<.2')
+    .add(() => { placeDockPill(true); then && then(); })
+    .to('#roomHint', { opacity: 0, duration: .6, delay: 5 });
+  if (cat.mode === 'wander' && cat.pose === 'sleep') { cat.timer = 0.01; }
+}
+function placeDockPill(instant) {
+  const btn = $(`.tab[data-tab="${state.tab}"]`), box = $('#dock .in'), pill = $('#dockPill');
+  const b = btn.getBoundingClientRect(), r = box.getBoundingClientRect(), sc = r.width / box.offsetWidth || 1;
+  const x = (b.left - r.left) / sc, w = b.width / sc;
+  if (instant) gsap.set(pill, { x, width: w }); else gsap.to(pill, { x, width: w, duration: .35, ease: 'back.out(1.5)' });
+  $$('.tab').forEach(t => t.classList.toggle('on', t === btn));
+}
+
+/* ---------------- Tabs & sheets ---------------- */
+const sheets = { record: '#sh-record', track: '#sh-track', settings: '#sh-settings' };
+function showSheet(sel) {
+  const el = $(sel); el.style.visibility = 'visible';
+  gsap.fromTo(el, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: .42, ease: 'back.out(1.4)' });
+}
+function hideSheet(sel) {
+  const el = $(sel);
+  gsap.to(el, { y: 40, opacity: 0, duration: .25, ease: 'power2.in', onComplete: () => el.style.visibility = 'hidden' });
+}
+function goTab(tab) {
+  if (tab === state.tab) return;
+  if (sheets[state.tab]) hideSheet(sheets[state.tab]);
+  state.tab = tab;
+  placeDockPill();
+  if (sheets[tab]) { showSheet(sheets[tab]); gsap.to('#dim', { opacity: 1, duration: .3 }); gsap.to('#note,#noteMini,#ctx', { opacity: 0, duration: .2 }); }
+  else { gsap.to('#dim', { opacity: 0, duration: .3 }); gsap.to('#note,#noteMini,#ctx', { opacity: 1, duration: .3, delay: .1 }); }
+}
+$$('[data-tab]').forEach(b => b.addEventListener('click', () => goTab(b.dataset.tab)));
+
+$$('.mi').forEach(b => b.addEventListener('click', () => {
+  placeMenuPill(b);
+  const go = b.dataset.go;
+  setTimeout(() => enterRoom(() => { if (go !== 'room') goTab(go); }), 260);
+}));
+
+/* ---------------- Note card ---------------- */
+let noteDeferred = false;
+$('#noteLater').addEventListener('click', () => {
+  noteDeferred = true;
+  $('#noteMsg').textContent = `Ừ, không sao. Mình vẫn ở đây.`;
+  setTimeout(() => {
+    gsap.to('#note', { opacity: 0, y: -10, duration: .3, onComplete: () => { $('#note').style.display = 'none'; $('#noteMini').style.display = 'block'; gsap.fromTo('#noteMini', { opacity: 0 }, { opacity: 1 }); } });
+  }, 1400);
+});
+$('#noteMini').addEventListener('click', () => {
+  $('#noteMini').style.display = 'none'; $('#note').style.display = '';
+  noteDeferred = false; applyTheme();
+  gsap.fromTo('#note', { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: .35 });
+});
+$('#noteYes').addEventListener('click', () => {
+  if (phone.dataset.ui === 'dark') openBreathe();
+  else { toast('Mình đợi bạn về nhé. Khi về, ghé lại kể mình nghe.'); goTo(860, 720, false, () => { setPose('sit'); happy(1500); }); }
+});
+
+/* ---------------- Record ---------------- */
+const MOODS = [['Rất tệ', '#7d97b8'], ['Không vui', '#93a9c4'], ['Bình thường', '#b8c5a6'], ['Ổn', '#9dba8a'], ['Vui', '#e7c46a']];
+function moodFace(i, col) {
+  const mouth = ['M-9 9 Q0 2 9 9', 'M-8 8 Q0 4 8 8', 'M-7 7 L7 7', 'M-8 5 Q0 10 8 5', 'M-9 4 Q0 13 9 4'][i];
+  const eyes = i === 4 ? '<path d="M-12 -2 Q-8 -7 -4 -2 M4 -2 Q8 -7 12 -2" fill="none" stroke="#2e2a27" stroke-width="2.4" stroke-linecap="round"/>' : `<ellipse cx="-8" cy="-2" rx="3" ry="${i === 0 ? 2.4 : 3.6}" fill="#2e2a27"/><ellipse cx="8" cy="-2" rx="3" ry="${i === 0 ? 2.4 : 3.6}" fill="#2e2a27"/>`;
+  const ears = i <= 1 ? 'M-20 -6 L-26 -22 L-10 -16Z M20 -6 L26 -22 L10 -16Z' : 'M-18 -10 L-18 -30 L-5 -18Z M18 -10 L18 -30 L5 -18Z';
+  return `<svg viewBox="-28 -32 56 56"><path d="${ears}" fill="${col}"/><ellipse rx="22" ry="19" fill="${col}"/><ellipse cy="5" rx="13" ry="9" fill="#fff" opacity=".55"/>${eyes}<path d="${mouth}" fill="none" stroke="#2e2a27" stroke-width="2.2" stroke-linecap="round"/>${i === 0 ? '<path d="M-10 3 q-2 4 0 6 q2 -2 0 -6" fill="#7fb6e0"/>' : ''}</svg>`;
+}
+$('#moods').innerHTML = MOODS.map(([l, c], i) => `<button class="mood" data-i="${i}" aria-pressed="false">${moodFace(i, c)}${l}</button>`).join('');
+let mood = -1;
+$$('.mood').forEach(b => b.addEventListener('click', () => {
+  mood = +b.dataset.i;
+  $$('.mood').forEach(m => { m.classList.toggle('on', m === b); m.setAttribute('aria-pressed', m === b); });
+  gsap.fromTo(b.querySelector('svg'), { scale: .8 }, { scale: 1, duration: .4, ease: 'back.out(3)' });
+  $('#saveMood').disabled = false; $('#saveHint').textContent = 'Lưu xong, căn phòng sẽ có thêm một món nhỏ.';
+}));
+$$('#outChips .chip').forEach(c => c.addEventListener('click', () => $$('#outChips .chip').forEach(x => x.classList.toggle('on', x === c))));
+$('#saveMood').addEventListener('click', () => {
+  goTab('room');
+  toast('Cảm ơn bạn đã ghi lại. Mình luôn ở đây.');
+  const g = $('#gift');
+  if (g.style.display === 'none') { g.style.display = ''; gsap.from(g, { scale: 0, svgOrigin: '880 350', duration: .7, delay: .5, ease: 'back.out(2.5)' }); }
+  setTimeout(() => { if (cat.pose !== 'walk') { setPose('sit'); happy(1800); popFloat('#heart'); } }, 600);
+  mood = -1; $$('.mood').forEach(m => m.classList.remove('on')); $('#saveMood').disabled = true; $('#moodNote').value = '';
+});
+
+/* ---------------- Track ---------------- */
+const SAMPLE = [3, 2, 3, 4, 0, 3, 2, 2, 3, 4, 4, 0, 3, 4];
+$('#bars').innerHTML = SAMPLE.map(v => v ? `<i style="height:${18 + v * 20}%;background:${MOODS[v][1]}" title="${MOODS[v][0]}"></i>` : '<i class="gap" title="Không ghi"></i>').join('');
+$$('#trackSeg button').forEach(b => b.addEventListener('click', () => {
+  $$('#trackSeg button').forEach(x => x.classList.toggle('on', x === b));
+  $('#seg-journal').hidden = b.dataset.seg !== 'journal'; $('#seg-journey').hidden = b.dataset.seg !== 'journey';
+}));
+
+/* ---------------- Settings ---------------- */
+$$('#modes .chip').forEach(c => c.addEventListener('click', () => {
+  state.theme = c.dataset.mode; $$('#modes .chip').forEach(x => x.classList.toggle('on', x === c));
+  try { localStorage.setItem('niko-theme', state.theme); } catch (e) {}
+  applyTheme();
+}));
+$('#nameSave').addEventListener('click', () => {
+  const v = $('#nameInput').value.trim(); if (!v) return;
+  NAME = v; $$('.nm').forEach(n => n.textContent = v);
+  $('#chatInput').placeholder = `Nhắn cho ${v}…`;
+  applyTheme(); toast(`Từ giờ mình là ${v} nhé.`);
+});
+$$('[data-proto]').forEach(b => b.addEventListener('click', () => toast('Bản thử: phần này giữ nguyên chức năng như app hiện tại.')));
+
+/* ---------------- Chat ---------------- */
+let consented = false, replyIx = 0;
+const REPLIES = [
+  'Mình nghe rồi. Cảm ơn bạn đã kể với mình. Bạn muốn nói thêm một chút, hay mình cùng thở chậm vài nhịp?',
+  'Nghe có vẻ hôm nay hơi nặng với bạn. Không cần phải ổn ngay đâu. Mình ngồi đây với bạn.',
+  'Bạn vừa làm được một việc nhỏ rồi đó: nói ra. Như vậy là đủ cho lúc này.'
+];
+const CRISIS = ['tự tử', 'muốn chết', 'tự hại', 'không muốn sống', 'tự làm đau', 'kết thúc tất cả'];
+function addMsg(text, who, extra) {
+  const m = document.createElement('div'); m.className = `msg ${who}${extra ? ' ' + extra : ''}`; m.textContent = text;
+  $('#msgs').appendChild(m); $('#msgs').scrollTop = 1e6;
+  gsap.from(m, { y: 10, opacity: 0, duration: .3 });
+  return m;
+}
+function renderConsent() {
+  $('#msgs').innerHTML = `<div class="consent"><h3>Trước khi trò chuyện với ${NAME}</h3><ul>
+  <li>${NAME} trả lời nhờ một dịch vụ AI bên ngoài. Tin nhắn bạn gõ được gửi đi để tạo câu trả lời.</li>
+  <li>Dữ liệu chỉ dùng để trả lời bạn - không dùng cho quảng cáo, không bán cho ai.</li>
+  <li>Không đồng ý vẫn dùng được toàn bộ phần còn lại của app.</li>
+  <li>Đổi ý bất cứ lúc nào trong Cài đặt → Dữ liệu của bạn.</li></ul>
+  <div class="row"><button class="btn" id="agree">Tôi đồng ý, bắt đầu trò chuyện</button><button class="btn ghost" id="later">Để sau</button></div></div>`;
+  $('#tools').style.display = 'none'; $('#composer').style.display = 'none';
+  $('#agree').onclick = () => { consented = true; startChat(); };
+  $('#later').onclick = closeChat;
+}
+function startChat() {
+  $('#msgs').innerHTML = ''; $('#tools').style.display = ''; $('#composer').style.display = '';
+  addMsg('Chào bạn. Hôm nay bạn thấy sao? Không cần kể gì nếu chưa muốn.', 'niko');
+}
+function openChat() {
+  if (state.mode === 'title') { enterRoom(openChat); return; }
+  if (sheets[state.tab]) goTab('room');
+  cat.mode = 'chat'; cat.moving = false; cat.cb = null;
+  cat.dir = 1; setPose('sit'); happy(900);
+  cam.chat = true;
+  gsap.to(cam, { z: 1.9, duration: 1.1, ease: 'power2.inOut' });
+  gsap.to('#hud,#dock', { autoAlpha: 0, duration: .25 });
+  const c = $('#chat'); c.style.visibility = 'visible';
+  gsap.fromTo('#chatPanel', { y: '110%' }, { y: '0%', duration: .55, ease: 'back.out(1.2)', delay: .15 });
+  gsap.fromTo('#chatTop', { y: -30, opacity: 0 }, { y: 0, opacity: 1, duration: .4, delay: .2 });
+  consented ? ($('#msgs').children.length || startChat()) : renderConsent();
+}
+function closeChat() {
+  cam.chat = false;
+  gsap.to(cam, { z: 1, duration: .9, ease: 'power2.inOut' });
+  gsap.to('#chatPanel', { y: '110%', duration: .35, ease: 'power2.in' });
+  gsap.to('#chatTop', { opacity: 0, duration: .25, onComplete: () => $('#chat').style.visibility = 'hidden' });
+  gsap.to('#hud,#dock', { autoAlpha: 1, duration: .35, delay: .2 });
+  cat.mode = 'wander'; cat.timer = 3;
+}
+$('#chatBack').addEventListener('click', closeChat);
+$('#composer').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('#chatInput').value.trim(); if (!v) return;
+  $('#chatInput').value = ''; addMsg(v, 'me');
+  const low = v.toLowerCase();
+  const t = addMsg('', 'niko', 'typing'); t.innerHTML = '<span></span><span></span><span></span>';
+  gsap.to(t.children, { opacity: 1, y: -3, stagger: .15, repeat: -1, yoyo: true, duration: .3 });
+  setTimeout(() => {
+    t.remove();
+    if (CRISIS.some(k => low.includes(k))) {
+      addMsg('Mình nghe thấy điều bạn đang trải qua, và mình ở đây với bạn. Nếu mọi thứ đang quá sức, hãy tìm đến một người bạn tin tưởng hoặc bác sĩ / chuyên gia tâm lý. Bạn không phải một mình.', 'niko', 'safe');
+      const b = document.createElement('button'); b.className = 'sosrow'; b.textContent = 'Cần hỗ trợ ngay: xem đường dây nóng'; b.onclick = openSos;
+      $('#msgs').appendChild(b); $('#msgs').scrollTop = 1e6;
+    } else addMsg(REPLIES[replyIx++ % REPLIES.length], 'niko');
+  }, 1100);
+});
+
+/* ---------------- SOS + breathing ---------------- */
+function openSos() { showSheet('#sos'); gsap.to('#dim', { opacity: 1, duration: .3 }); }
+function closeSos() { hideSheet('#sos'); if (!sheets[state.tab]) gsap.to('#dim', { opacity: 0, duration: .3 }); stopBreath(); }
+function openBreathe() { openSos(); setTimeout(() => { $('#breatheBlock').scrollIntoView({ behavior: 'smooth', block: 'center' }); startBreath(); }, 450); }
+$$('[data-open="sos"]').forEach(b => b.addEventListener('click', openSos));
+$$('[data-open="breathe"]').forEach(b => b.addEventListener('click', openBreathe));
+$('#sosClose').addEventListener('click', closeSos);
+let breathTl = null;
+function startBreath() {
+  stopBreath();
+  const L = $('#bLabel'), D = $('#bDot');
+  breathTl = gsap.timeline({ repeat: -1 })
+    .call(() => L.textContent = 'Hít vào… 4').to(D, { scale: 1.9, duration: 4, ease: 'sine.inOut' })
+    .call(() => L.textContent = 'Giữ nhẹ… 4').to(D, { scale: 1.9, duration: 4 })
+    .call(() => L.textContent = 'Thở ra… 6').to(D, { scale: 1, duration: 6, ease: 'sine.inOut' });
+  $('#bStart').textContent = 'Dừng lại';
+}
+function stopBreath() { if (breathTl) { breathTl.kill(); breathTl = null; gsap.to('#bDot', { scale: 1, duration: .4 }); $('#bLabel').textContent = 'Sẵn sàng khi bạn sẵn sàng'; $('#bStart').textContent = 'Bắt đầu thở'; } }
+$('#bStart').addEventListener('click', () => breathTl ? stopBreath() : startBreath());
+
+/* ---------------- Touch: hold to call, tap Niko to chat ---------------- */
+let press = null;
+function hitCat(x, y) {
+  if (window.__niko.rect) { const r = window.__niko.rect(), b = phone.getBoundingClientRect(), pad = 12; return x - b.left > r[0] - pad && x - b.left < r[2] + pad && y - b.top > r[1] - pad && y - b.top < r[3] + pad; }
+  const g = cat.pose === 'walk' ? parts.walk : cat.pose === 'sit' ? parts.sit : parts.sleep;
+  const r = g.getBoundingClientRect(), pad = 14;
+  return x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad;
+}
+phone.addEventListener('pointerdown', e => {
+  if (e.target.closest('.ui,.sheet,#chat,.paper,button,input,textarea')) return;
+  if (cam.chat || sheets[state.tab]) return;
+  const r = phone.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+  const onCat = hitCat(e.clientX, e.clientY);
+  const ring = $('#ring');
+  gsap.killTweensOf(ring);
+  gsap.set(ring, { left: sx, top: sy, scale: .2, opacity: .9 });
+  gsap.to(ring, { scale: 1, duration: .38, ease: 'power1.out' });
+  press = { sx, sy, onCat, fired: false, id: e.pointerId };
+  press.timer = setTimeout(() => {
+    press.fired = true;
+    gsap.to(ring, { scale: 1.5, opacity: 0, duration: .35 });
+    const [wx, wy] = screenToWorld(sx, sy);
+    comeTo(wx, wy + 10);
+  }, onCat ? 600 : 380);
+});
+function endPress(e, cancel) {
+  if (!press) return;
+  clearTimeout(press.timer);
+  if (!press.fired) {
+    gsap.to('#ring', { opacity: 0, scale: .6, duration: .2 });
+    if (!cancel && press.onCat) openChat();
+  }
+  press = null;
+}
+phone.addEventListener('pointerup', e => endPress(e, false));
+phone.addEventListener('pointercancel', e => endPress(e, true));
+phone.addEventListener('pointermove', e => {
+  if (!press || press.fired) return;
+  const r = phone.getBoundingClientRect();
+  if (Math.hypot(e.clientX - r.left - press.sx, e.clientY - r.top - press.sy) > 14) endPress(e, true);
+});
+phone.addEventListener('contextmenu', e => e.preventDefault());
+
+/* ---------------- Ambient life ---------------- */
+function ambient() {
+  if (!reduce) {
+    gsap.to('#blades', { rotation: 360, svgOrigin: '952 560', duration: 1.6, ease: 'none', repeat: -1 });
+    gsap.to('#curtL', { rotation: 1.8, skewX: -2, svgOrigin: '385 0', duration: 3.2, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    gsap.to('#curtR', { skewX: 1.2, svgOrigin: '870 0', duration: 4.1, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    gsap.to('#leaves', { x: 3, y: -1.5, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    gsap.to('#sleepBreath', { scaleY: 1.035, svgOrigin: '0 0', duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+  }
+  // blinking for the sitting and walking poses
+  const blink = () => {
+    gsap.to(['#sEyeL', '#sEyeR', '#wEye'], { scaleY: .1, duration: .07, yoyo: true, repeat: 1, transformOrigin: '50% 50%' });
+    setTimeout(blink, rr(2600, 5200));
+  };
+  setTimeout(blink, 1800);
+  setInterval(sleepZ, 2600);
+}
+
+// Paper grain, drawn once to a tiny canvas.
+function grain() {
+  const c = document.createElement('canvas'); c.width = c.height = 180;
+  const x = c.getContext('2d'), d = x.createImageData(180, 180);
+  for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  x.putImageData(d, 0, 0);
+  $('#grain').style.backgroundImage = `url(${c.toDataURL()})`;
+}
+
+/* ---------------- Bridge for the 3D cat module ---------------- */
+window.__niko = { cat, cam, phone, toast: m => toast(m), w2s: (x, y) => worldToScreen(x, y), scaleAt: y => scaleAt(y), K: () => K, size: () => [W, H], use3D() { parts.walk.style.visibility = parts.sit.style.visibility = parts.sleep.style.visibility = 'hidden'; } };
+
+/* ---------------- Boot ---------------- */
+function boot() {
+  buildRoom(); buildCat(); grain();
+  catG = $('#cat');
+  ['lBFa', 'lBFb', 'lFFa', 'lFFb', 'lBNa', 'lBNb', 'lFNa', 'lFNb', 'wBody', 'wHead', 'tailW', 'tailW2', 'tailS', 'sHead'].forEach(id => parts[id] = document.getElementById(id));
+  Object.assign(parts, { walk: $('#pWalk'), sit: $('#pSit'), sleep: $('#pSleep'), shadow: $('#catShadow'), squash: $('#catSquash'), happy: $('#sHappy'), eyes: $('#sEyes') });
+  cat.pose = ''; setPose('sit');
+  try { const t = localStorage.getItem('niko-theme'); if (t) { state.theme = t; $$('#modes .chip').forEach(x => x.classList.toggle('on', x.dataset.mode === t)); } } catch (e) {}
+  applyTheme();
+  layout();
+  new ResizeObserver(() => { layout(); if (state.mode === 'room') placeDockPill(true); placeMenuPill($('.mi.on'), true); }).observe(phone);
+  gsap.ticker.add((time, dms) => { const dt = Math.min(dms / 1000, .05); updateCat(dt); updateCam(dt); });
+  ambient();
+  // intro on the title screen
+  document.fonts.ready.then(() => {
+    const t = $('#logoText').getBBox();
+    $('#logoO').setAttribute('transform', `translate(${(t.x + t.width + 36).toFixed(0)} 78)`);
+    placeMenuPill($('.mi.on'), true);
+  });
+  if (!reduce) {
+    gsap.from('#logo', { y: -30, opacity: 0, duration: .8, ease: 'back.out(1.6)', delay: .2 });
+    gsap.from('#swoosh', { strokeDasharray: 400, strokeDashoffset: 400, duration: 1.2, ease: 'power2.out', delay: .5 });
+    gsap.from('#menu', { scale: .85, opacity: 0, duration: .6, ease: 'back.out(1.8)', delay: .45 });
+    gsap.from('#titleHint', { x: 40, opacity: 0, duration: .5, delay: .9 });
+  }
+}
+boot();
+}
+</script>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
+<script>
+// Plain script (global THREE, r147 UMD) so it runs in any artifact viewer without import maps.
+window.NikoCat3D = (() => {
+  // Niko 3D cat: loads the calico cat from "Chonky Cat Trio" (Kanna-Nakajima, CC BY 4.0),
+  // skins it procedurally (the source mesh ships with a skeleton but no vertex weights)
+  // and drives the bones in code for walk / run / idle / loaf poses.
+  
+  const MESH = 'fat_cat_white1_Cat02_0';
+  const ROOT = 'Cat_root1_056';
+  // Bones that actually drive geometry. Each owns the segment from itself to its child.
+  const DRIVERS = [
+    ['spine01', 'spine02'], ['spine02', 'spine03'], ['spine03', 'neck'],
+    ['neck', 'head'], ['head', 'forhead'],
+    ['shoulder_L', 'elbow_L'], ['elbow_L', 'hand_L'], ['hand_L', 'fingies_L'],
+    ['shoulder_R', 'elbow_R'], ['elbow_R', 'hand_R'], ['hand_R', 'fingies_R'],
+    ['hip_L', 'knee_L'], ['knee_L', 'heel_L'], ['heel_L', 'toe_L'],
+    ['hip_R', 'knee_R'], ['knee_R', 'heel_R'], ['heel_R', 'toe_R'],
+    ['tail01', 'tail02'], ['tail02', 'tail03'], ['tail03', 'tail04'], ['tail04', 'tail_end'],
+  ];
+  const LIMB = /shoulder|elbow|hand|hip|knee|heel/;
+  
+  function findBone(root, prefix) {
+    let hit = null;
+    root.traverse(o => { if (!hit && o.name.startsWith(prefix + '_')) hit = o; });
+    return hit;
+  }
+  function segDist(p, a, b) {
+    const ab = b.clone().sub(a), t = Math.max(0, Math.min(1, p.clone().sub(a).dot(ab) / ab.lengthSq()));
+    return p.distanceTo(a.clone().add(ab.multiplyScalar(t)));
+  }
+  
+  async function loadNikoCat(url) {
+    const gltf = await new THREE.GLTFLoader().loadAsync(url);
+    const scene = gltf.scene;
+    scene.updateMatrixWorld(true);
+    const src = scene.getObjectByName(MESH);
+    const root = scene.getObjectByName(ROOT);
+  
+    // Collect driver bones with world-space segments at rest.
+    const segs = DRIVERS.map(([a, b]) => {
+      const A = findBone(root, a), B = findBone(root, b);
+      return { name: a, bone: A, a: A.getWorldPosition(new THREE.Vector3()), b: B.getWorldPosition(new THREE.Vector3()), limb: LIMB.test(a) };
+    });
+    const bones = [];
+    root.traverse(o => { if (o.isBone) bones.push(o); });
+    const index = new Map(bones.map((b, i) => [b, i]));
+  
+    // Distance-based weights: two nearest segments, inverse-distance falloff.
+    // Limb segments get a small penalty so the round belly stays on the spine.
+    const geo = src.geometry.clone();
+    const pos = geo.attributes.position, n = pos.count;
+    const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
+    const v = new THREE.Vector3();
+    const spineY = segs[0].a.y;
+    for (let i = 0; i < n; i++) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(src.matrixWorld);
+      let best = [[1e9, 0], [1e9, 0]];
+      segs.forEach((s, k) => {
+        let d = segDist(v, s.a, s.b);
+        if (s.limb) d += v.y > s.a.y - 0.03 ? 0.06 : 0.012;
+        if (d < best[0][0]) best = [[d, k], best[0]]; else if (d < best[1][0]) best[1] = [d, k];
+      });
+      const w0 = 1 / Math.pow(best[0][0] + 1e-4, 4), w1 = 1 / Math.pow(best[1][0] + 1e-4, 4), t = w0 + w1;
+      si[i * 4] = index.get(segs[best[0][1]].bone); si[i * 4 + 1] = index.get(segs[best[1][1]].bone);
+      sw[i * 4] = w0 / t; sw[i * 4 + 1] = w1 / t;
+    }
+    geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
+    geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+  
+    // Soft toon shading so the cat sits in the hand-painted room.
+    const map = src.material.map;
+    map.encoding = THREE.sRGBEncoding;
+    const grad = new THREE.DataTexture(new Uint8Array([150, 150, 150, 255, 215, 215, 215, 255, 255, 255, 255, 255]), 3, 1);
+    grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.needsUpdate = true;
+    const mat = new THREE.MeshToonMaterial({ map, gradientMap: grad });
+    const floorClip = new THREE.Plane(new THREE.Vector3(0, 1, 0), 1e6);
+    mat.clippingPlanes = [floorClip];
+  
+    const skinned = new THREE.SkinnedMesh(geo, mat);
+    skinned.matrixAutoUpdate = false;
+    skinned.matrix.copy(src.matrixWorld);
+    skinned.matrixWorld.copy(src.matrixWorld);
+    const skeleton = new THREE.Skeleton(bones);
+    skinned.bind(skeleton, src.matrixWorld.clone());
+    skinned.frustumCulled = false;
+  
+    // Keep the skeleton but hide every source mesh.
+    scene.traverse(o => { if (o.isMesh && o !== skinned) o.visible = false; });
+    scene.add(skinned);
+  
+    // Rotation helper: rotate a bone about a WORLD axis (at rest), around its own pivot.
+    const rest = new Map();
+    bones.forEach(b => {
+      const pq = b.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
+      rest.set(b, { q: b.quaternion.clone(), pq, p: b.position.clone() });
+    });
+    const tmpQ = new THREE.Quaternion(), ax = new THREE.Vector3();
+    const rig = {};
+    segs.forEach(s => rig[s.name] = s.bone);
+    rig.root = root;
+    rig.reset = () => bones.forEach(b => { const r = rest.get(b); b.quaternion.copy(r.q); b.position.copy(r.p); });
+    rig.rot = (name, axis, ang) => {
+      const b = rig[name], r = rest.get(b);
+      ax.set(...axis).applyQuaternion(r.pq).normalize();
+      tmpQ.setFromAxisAngle(ax, ang);
+      b.quaternion.premultiply(tmpQ);
+    };
+  
+    // Recentre: the calico cat stands off to one side of the trio's platform.
+    const box = new THREE.Box3().setFromObject(skinned, true);
+    const centre = box.getCenter(new THREE.Vector3());
+    const holder = new THREE.Group(), inner = new THREE.Group();
+    inner.add(scene);
+    scene.position.set(-centre.x, -box.min.y, -centre.z);
+    holder.add(inner);
+    return { holder, inner, rig, floorClip, material: mat, height: box.max.y - box.min.y, length: box.max.z - box.min.z };
+  }
+  
+  const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1];
+  // Pose the rig. phase: gait phase in radians, t: seconds.
+  function poseCat(rig, pose, phase, t, run) {
+    rig.reset();
+    const s = Math.sin, c = Math.cos;
+    if (pose === 'walk') {
+      const A = run ? .75 : .5, B = run ? .9 : .6;
+      const leg = (up, mid, low, o, front) => {
+        const sw = A * s(phase + o), lift = Math.max(0, -c(phase + o)) * B;
+        rig.rot(up, X, sw);
+        rig.rot(mid, X, front ? -lift : lift);
+        rig.rot(low, X, front ? lift * .6 : -lift * .5);
+      };
+      leg('shoulder_L', 'elbow_L', 'hand_L', 0, true);
+      leg('hip_R', 'knee_R', 'heel_R', 0, false);
+      leg('shoulder_R', 'elbow_R', 'hand_R', Math.PI, true);
+      leg('hip_L', 'knee_L', 'heel_L', Math.PI, false);
+      rig.rot('spine02', Z, s(phase) * .05);
+      rig.rot('neck', X, s(phase * 2) * .04);
+      rig.rot('tail01', X, -.35 + s(t * 3) * .08);
+      rig.rot('tail02', Y, s(t * 3 + 1) * .25);
+      rig.rot('tail03', Y, s(t * 3 + 2) * .3);
+    } else if (pose === 'idle') {
+      rig.rot('neck', Y, s(t * .7) * .18);
+      rig.rot('head', Z, s(t * .5) * .08);
+      rig.rot('tail02', Y, s(t * 1.6) * .3);
+      rig.rot('tail03', Y, s(t * 1.6 + 1) * .35);
+    } else if (pose === 'loaf') {
+      // Legs stay put; the caller sinks the body into the cushion and clips below it.
+      rig.rot('neck', X, .45 + s(t * 1.2) * .03);
+      rig.rot('spine02', X, s(t * 1.2) * .02);
+      rig.rot('tail01', Y, 1.0); rig.rot('tail02', Y, .8); rig.rot('tail03', Y, .6);
+    }
+  }
+  return { loadNikoCat, poseCat };
+})();
+
+// 3D Niko: replaces the SVG cat when WebGL and the model load; otherwise the SVG cat stays.
+(async () => {
+const N = window.__niko, canvas = document.getElementById('cat3d');
+try {
+  if (!window.THREE || !THREE.GLTFLoader) throw new Error('three.js did not load');
+  const { loadNikoCat, poseCat } = window.NikoCat3D;
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.localClippingEnabled = true;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  const scene = new THREE.Scene();
+  const hemi = new THREE.HemisphereLight(0xfff6e8, 0x7f93a8, .62);
+  const sun = new THREE.DirectionalLight(0xfff1dc, .7);
+  sun.position.set(-1, 2, 2);
+  scene.add(hemi, sun);
+  const camera = new THREE.OrthographicCamera(0, 1, 0, -1, -2000, 2000);
+  camera.position.z = 1000;
+  const cat = await loadNikoCat('assets/niko-cat.json');
+  scene.add(cat.holder);
+  cat.inner.rotation.x = .2;
+  N.use3D();
+
+  let w = 0, h = 0, yaw = 0, lastPose = '', squash = { v: 1 };
+  const resize = () => {
+    [w, h] = N.size();
+    renderer.setSize(w, h, false);
+    camera.right = w; camera.bottom = -h; camera.updateProjectionMatrix();
+  };
+  new ResizeObserver(resize).observe(N.phone);
+  resize();
+  let rect = [0, 0, 0, 0];
+  N.rect = () => rect;
+
+  gsap.ticker.add(() => {
+    const c = N.cat;
+    if (!c.pose) return;
+    const [sx, sy] = N.w2s(c.x, c.y);
+    const px = 132 * N.scaleAt(c.y) * N.K() * N.cam.z;   // on-screen height in pixels
+    const k = px / cat.height;
+    const pose = c.pose === 'walk' ? 'walk' : c.pose === 'sleep' ? 'loaf' : 'idle';
+    if (pose !== lastPose) {
+      lastPose = pose;
+      gsap.fromTo(squash, { v: .88 }, { v: 1, duration: .4, ease: 'back.out(3)' });
+    }
+    const target = pose === 'walk' ? c.dir * (Math.PI / 2 - .35) : pose === 'loaf' ? Math.PI * .78 : c.dir * .3;
+    yaw += (target - yaw) * .18;
+    cat.inner.rotation.y = yaw;
+    const sink = pose === 'loaf' ? px * .3 : 0;
+    cat.holder.position.set(sx, -sy - sink, 0);
+    cat.holder.scale.set(k * (2 - squash.v), k * squash.v, k);
+    cat.floorClip.constant = pose === 'loaf' ? sy + 2 : 1e6;   // keeps y >= -sy
+    poseCat(cat.rig, pose, c.phase, c.t, c.run);
+    // night: let the overlay do most of the work, soften the key light a bit
+    sun.intensity = N.phone.dataset.ui === 'dark' ? .45 : .7;
+    rect = [sx - px * .65, sy - px, sx + px * .65, sy + 4];
+    renderer.render(scene, camera);
+  });
+} catch (e) {
+  console.warn('3D cat unavailable, keeping the drawn cat.', e);
+  N.toast('Máy này chưa hiện được mèo 3D, tạm dùng mèo vẽ tay.');
+}
+})();
+</script>
+
+</body>
+</html>
