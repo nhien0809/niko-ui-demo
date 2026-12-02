@@ -39,10 +39,9 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 #phone{--paper:#fbf2e2;--paper2:#f3e6cf;--edge:#e2c9a4;--ink:#22385a;--ink2:#56677c;--sage:#9dba8a;--sage-ink:#ffffff;--sage-deep:#5f7d6c;--sos:#c4705a;--focus:#5f7d6c;--dim:rgba(18,32,44,.28);--chip:rgba(251,242,226,.92);
   position:relative;overflow:hidden;width:390px;height:844px;transform-origin:0 0;border-radius:44px;background:#86aebd;box-shadow:0 0 0 10px #182028,0 0 0 11px #3a4652,0 30px 60px rgba(0,0,0,.35);color:var(--ink);user-select:none;-webkit-user-select:none;touch-action:none;--top:52px;--bot:14px}
 #phone[data-ui=dark]{--paper:#263142;--paper2:#2e3a4e;--edge:#52617a;--ink:#f2e9d8;--ink2:#b7bfcc;--sage:#7f9f76;--sage-ink:#10202a;--sos:#d98a72;--focus:#a9c79a;--dim:rgba(4,8,16,.45);--chip:rgba(38,49,66,.92)}
-/* full screen on real phones and tablets (set from JS, works in both orientations) */
+/* full screen on real phones held upright (set from JS); held sideways, the portrait phone frame is shown */
 html.full #stage{padding:0}html.full .about{display:none}html.full #phone .statusbar{display:none}html.full #phoneBox{width:100%;height:100%}
 html.full #phone{width:100%;height:100%;transform:none!important;border-radius:0;box-shadow:none;--top:calc(env(safe-area-inset-top,0px) + 10px);--bot:calc(env(safe-area-inset-bottom,0px) + 10px)}
-html.full #phone[data-orient=land]{--top:calc(env(safe-area-inset-top,0px) + 10px);--bot:calc(env(safe-area-inset-bottom,0px) + 8px);padding-left:env(safe-area-inset-left,0px)}
 @media (max-width:900px) and (min-width:641px){.about{display:none}}
 
 .statusbar{position:absolute;top:0;left:0;right:0;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;font:800 15px Nunito,sans-serif;color:#fff;z-index:40;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.25)}
@@ -194,28 +193,6 @@ textarea{width:100%;min-height:64px;border-radius:14px;border:2px solid var(--ed
 .float{position:absolute;z-index:9;pointer-events:none;opacity:0;font:800 22px 'Baloo 2',sans-serif;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.3)}
 #toast{position:absolute;left:50%;top:calc(var(--top) + 6px);transform:translateX(-50%);z-index:50;background:var(--ink);color:var(--paper);font:800 12.5px Nunito,sans-serif;padding:10px 16px;border-radius:14px;max-width:88%;text-align:center;opacity:0;pointer-events:none}
 
-/* landscape: the room fills the wide screen, panels dock on the right */
-#phone[data-orient=land]{--top:14px;--bot:12px}
-#phone[data-orient=land] .statusbar{display:none}
-#phone[data-orient=land] #logo{width:168px;top:var(--top)}
-#phone[data-orient=land] #logo .tag{white-space:nowrap}
-#phone[data-orient=land] #menu{top:calc(var(--top) + 120px);width:176px}
-#phone[data-orient=land] .mi{font-size:18px;padding:8px 8px 6px}
-#phone[data-orient=land] #note{right:auto;width:330px}
-#phone[data-orient=land] #dock{left:auto;width:380px}
-#phone[data-orient=land] .sheet{left:auto;width:430px}
-#phone[data-orient=land] .sheet.tabsheet{top:var(--top);bottom:calc(var(--bot) + 62px)}
-#phone[data-orient=land] #chatTop{right:auto}
-#phone[data-orient=land] #chatPanel{left:auto;width:420px;height:auto;top:var(--top)}
-
-/* gentle hint to turn the phone sideways */
-#rotHint{left:0;right:0;margin:0 auto;bottom:calc(var(--bot) + 58px);width:min(310px,88%);z-index:33;display:none}
-#rotHint .in{display:flex;gap:12px;align-items:center;padding:12px 12px 12px 10px}
-#rotHint svg{width:48px;height:48px;flex:none;overflow:visible}
-#rotHint b{font:800 15.5px/1.2 'Baloo 2',sans-serif;display:block}
-#rotHint p{margin:3px 0 8px;font-size:12.5px;color:var(--ink2);line-height:1.35}
-#rotHint .btn{min-height:34px;padding:6px 12px;font-size:12.5px}
-.aboutBtn{margin-top:16px;background:#2c5d6a;color:#fff;border-radius:999px;padding:9px 16px;font:800 14px Nunito,sans-serif;display:inline-flex;gap:8px;align-items:center}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
 
@@ -228,10 +205,9 @@ textarea{width:100%;min-height:64px;border-radius:14px;border:2px solid var(--ed
       <li><b>Nhấn giữ</b> bất kỳ đâu trên sàn: Niko chạy lại chỗ bạn.</li>
       <li><b>Chạm vào Niko</b> để mở khung trò chuyện.</li>
       <li>Cài đặt → Chế độ hiển thị để xem căn phòng buổi tối.</li>
-      <li>Trên điện thoại, xoay ngang để ngắm trọn căn phòng.</li>
+      <li>Khi Niko đi vào góc phòng đang khuất, khung hình trượt theo.</li>
     </ul>
     <small>Số liệu, lịch sử và câu trả lời của Niko trong bản thử đều là dữ liệu mẫu. Căn phòng 3D: “Tiny Isometric Room” của 3DECraft; mèo 3D: “Cats - Rigged and Posed” của Bunnyyyy (đều CC BY 4.0).</small>
-    <button class="aboutBtn" id="orientBtn" type="button">Xem kiểu quay ngang</button>
   </aside>
 
   <div id="phoneBox"><div id="phone" data-ui="light">
@@ -385,12 +361,6 @@ textarea{width:100%;min-height:64px;border-radius:14px;border:2px solid var(--ed
       <div class="block list"><button data-proto>Nhắn cho người mình tin<span class="v">›</span></button><button data-proto>Kế hoạch an toàn của mình<span class="v">›</span></button><button data-proto>Xem tất cả nơi hỗ trợ<span class="v">›</span></button></div>
       <div class="row" style="justify-content:center"><button class="btn ghost" id="sosClose">Đóng</button></div>
     </div></div></section>
-
-    <div id="rotHint" class="ui paper" role="dialog" aria-label="Gợi ý xoay ngang"><div class="in">
-      <svg viewBox="0 0 48 48" aria-hidden="true"><g id="rotIcon"><rect x="15" y="6" width="18" height="34" rx="4" fill="none" stroke="var(--sage-deep)" stroke-width="3"/><circle cx="24" cy="35" r="1.8" fill="var(--sage-deep)"/></g><path d="M38 12 a16 16 0 0 1 4 12" fill="none" stroke="var(--sage)" stroke-width="3" stroke-linecap="round"/><path d="M39 22 l3 3 l3-4" fill="none" stroke="var(--sage)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div><b>Xoay ngang để ngắm trọn căn phòng</b><p>Niko có thêm chỗ để đi dạo, bạn cũng dễ nhìn hơn. Để dọc vẫn dùng bình thường nhé.</p>
-      <div class="row"><button class="btn" id="rotGo">Xem kiểu ngang</button><button class="btn ghost" id="rotLater">Để sau</button></div></div>
-    </div></div>
 
     <div id="toast" role="status"></div>
   </div></div>
@@ -1051,14 +1021,12 @@ $('#bStart').addEventListener('click', () => breathTl ? stopBreath() : startBrea
 /* ---------------- Touch: hold to call, tap Niko to chat ---------------- */
 let press = null;
 const phoneScale = () => phone.getBoundingClientRect().width / phone.offsetWidth || 1;
-// orientation: real phones follow the device; the desktop preview has a toggle
-let previewLand = false;
-const isFull = () => innerWidth <= 640 || innerHeight <= 500 || (matchMedia('(pointer:coarse)').matches && Math.min(innerWidth, innerHeight) <= 900);
-const isLand = () => phone.dataset.orient === 'land';
+// portrait only: an upright phone goes full screen; anything else shows the portrait phone frame
+const isFull = () => innerWidth < innerHeight && (innerWidth <= 640 || (matchMedia('(pointer:coarse)').matches && innerWidth <= 900));
 function fitPhone() {
   const box = $('#phoneBox');
   if (document.documentElement.classList.contains('full')) { box.style.width = box.style.height = phone.style.width = phone.style.height = phone.style.transform = ''; return; }
-  const pw = isLand() ? 844 : 390, ph = isLand() ? 390 : 844, side = innerWidth > 900 ? 360 : 0;
+  const pw = 390, ph = 844, side = innerWidth > 900 ? 360 : 0;
   const S = Math.min(1, (innerHeight - 44) / ph, (innerWidth - 40 - side) / pw);
   phone.style.width = pw + 'px'; phone.style.height = ph + 'px';
   box.style.width = pw * S + 'px'; box.style.height = ph * S + 'px';
@@ -1067,37 +1035,9 @@ function fitPhone() {
 function applyOrient() {
   const full = isFull();
   document.documentElement.classList.toggle('full', full);
-  phone.dataset.orient = (full ? innerWidth > innerHeight : previewLand) ? 'land' : 'port';
+  phone.dataset.orient = 'port';
   fitPhone();
-  const ob = $('#orientBtn'); if (ob) ob.textContent = isLand() ? 'Xem kiểu quay dọc' : 'Xem kiểu quay ngang';
-  if (isLand()) hideRotHint();
 }
-// rotate hint: shown once per visit on the portrait title screen, never blocks anything
-const rot = $('#rotHint');
-let rotSeen = false;
-try { rotSeen = sessionStorage.getItem('niko-rot') === '1'; } catch (e) {}
-function showRotHint() {
-  if (rotSeen || isLand() || state.mode !== 'title') return;
-  rot.style.display = 'block';
-  $('#rotGo').style.display = document.documentElement.classList.contains('full') ? 'none' : '';
-  if (!reduce) {
-    gsap.from(rot, { y: 30, opacity: 0, duration: .5, ease: 'back.out(1.6)' });
-    gsap.fromTo('#rotIcon', { rotation: 0 }, { rotation: -90, svgOrigin: '24 23', duration: .8, ease: 'power2.inOut', repeat: -1, yoyo: true, repeatDelay: 1 });
-  }
-  setTimeout(hideRotHint, 12000);
-}
-function hideRotHint() {
-  if (rot.style.display !== 'block') return;
-  rotSeen = true;
-  try { sessionStorage.setItem('niko-rot', '1'); } catch (e) {}
-  gsap.killTweensOf('#rotIcon');
-  gsap.to(rot, { opacity: 0, y: 16, duration: .25, onComplete: () => { rot.style.display = 'none'; gsap.set(rot, { opacity: 1, y: 0 }); } });
-}
-$('#rotLater').addEventListener('click', hideRotHint);
-$('#rotGo').addEventListener('click', () => { previewLand = true; applyOrient(); });
-$('#menu').addEventListener('click', hideRotHint);
-const orientBtn = $('#orientBtn');
-if (orientBtn) orientBtn.addEventListener('click', () => { previewLand = !previewLand; applyOrient(); });
 addEventListener('resize', applyOrient);
 function hitCat(x, y) {
   if (window.__niko.rect) { const r = window.__niko.rect(), b = phone.getBoundingClientRect(), S = phoneScale(), pad = 12; x = (x - b.left) / S; y = (y - b.top) / S; return x > r[0] - pad && x < r[2] + pad && y > r[1] - pad && y < r[3] + pad; }
@@ -1200,7 +1140,6 @@ function boot() {
   applyTheme();
   applyOrient();
   G.layout();
-  setTimeout(showRotHint, 1600);
   new ResizeObserver(() => { G.layout(); if (state.mode === 'room') placeDockPill(true); placeMenuPill($('.mi.on'), true); }).observe(phone);
   gsap.ticker.add((time, dms) => { const dt = Math.min(dms / 1000, .05); updateCat(dt); G.cam(dt); });
   ambient();
@@ -1220,7 +1159,7 @@ function boot() {
 boot();
 }
 </script>
-﻿﻿﻿﻿﻿﻿<script src="vendor/three.min.js"></script>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<script src="vendor/three.min.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
 <script>
 // Plain script (global THREE, r147 UMD) so it runs in any viewer without import maps.
@@ -1441,28 +1380,35 @@ try {
   // the room's inner box (inside faces of the walls and floor)
   const BOX = [];
   for (const x of [-300, 300]) for (const y of [0, 600]) for (const z of [-300, 300]) BOX.push(new THREE.Vector3(x, y, z));
-  // One view only: the room covers the whole screen (like a background picture). A tall screen shows a
-  // vertical slice of it, a wide screen shows the full width; the overflow is cropped, never the edges shown.
+  // One view: ~80% of the room's width, floor resting above the dock. The camera only slides sideways,
+  // following Niko when it heads for a corner that is out of frame (e.g. the bed on the left).
+  const view = { k: 1, cb: 0, lo: 0, hi: 0, ca: null, W: 1 };
+  function placeCam() {
+    camera.position.set(0, 0, 0).addScaledVector(right, view.ca).addScaledVector(up, view.cb).addScaledVector(dir, -3000 + T.dot(dir));
+    camera.updateMatrixWorld();
+  }
   function frameRoom(W, H) {
     let r0 = 1e9, r1 = -1e9, u0 = 1e9, u1 = -1e9;
     for (const v of BOX) { const a = v.dot(right), b = v.dot(up); r0 = Math.min(r0, a); r1 = Math.max(r1, a); u0 = Math.min(u0, b); u1 = Math.max(u1, b); }
-    let k, ca, cb;
-    if (W > H) {
-      // wide screen: the whole room (cut edges included) between the note card and the right edge,
-      // floor resting just above the dock
-      const o0 = r0 - 60, o1 = r1, p0 = u0 - 40, p1 = u1, R = [.34, .02, .99, .82];
-      k = Math.max((o1 - o0) / ((R[2] - R[0]) * W), (p1 - p0) / ((R[3] - R[1]) * H));
-      ca = (o0 + o1) / 2 - ((R[0] + R[2]) / 2 - .5) * W * k;
-      cb = (p0 + p1) / 2 + ((R[1] + R[3]) / 2 - .5) * H * k;
-    } else {
-      // tall screen: ~80% of the room's width, a little right of centre, floor resting above the dock
-      k = (r1 - r0) * .8 / W;
-      ca = r0 + W * k / 2 + (r1 - r0 - W * k) * .56;
-      cb = u0 + (H / 2 - 100) * k;   // floor front edge sits 100px above the bottom
-    }
-    camera.position.set(0, 0, 0).addScaledVector(right, ca).addScaledVector(up, cb).addScaledVector(dir, -3000 + T.dot(dir));
-    camera.left = -W * k / 2; camera.right = W * k / 2; camera.top = H * k / 2; camera.bottom = -H * k / 2;
-    camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    const k = (r1 - r0) * .8 / W, vw = W * k;
+    view.k = k; view.W = W;
+    view.lo = r0 + vw / 2; view.hi = r1 - vw / 2;
+    view.cb = u0 + (H / 2 - 100) * k;   // floor front edge sits 100px above the bottom
+    if (view.ca === null) view.ca = view.lo + (view.hi - view.lo) * .56;
+    view.ca = Math.min(Math.max(view.ca, view.lo), view.hi);
+    camera.left = -vw / 2; camera.right = vw / 2; camera.top = H * k / 2; camera.bottom = -H * k / 2;
+    camera.updateProjectionMatrix(); placeCam();
+  }
+  // Slide toward Niko when it leaves the middle of the frame; dt in seconds.
+  function followCat(x, dt) {
+    const half = view.W * view.k / 2, band = half * .45;   // dead zone: middle 45% of each half
+    let target = view.ca;
+    if (x < view.ca - band) target = x + band; else if (x > view.ca + band) target = x - band;
+    target = Math.min(Math.max(target, view.lo), view.hi);
+    const d = target - view.ca;
+    if (Math.abs(d) < .05) return;
+    view.ca += d * Math.min(1, dt * 2.2);
+    placeCam();
   }
 
   /* ----- where Niko is drawn: logical floor spot plus the hop onto the bed ----- */
@@ -1473,16 +1419,17 @@ try {
     return out.set(c.x + (R3.BED.lie[0] - R3.BED.stand[0]) * q, bedTop * q + Math.sin(Math.PI * q) * 30 * (perch.hop ? 1 : 0), c.y + (R3.BED.lie[1] - R3.BED.stand[1]) * q);
   };
 
-  // Floor cells Niko may use: on screen and not under the bottom bar.
+  // Floor cells Niko may use: not under the bottom bar.
   let reach = null;
   const REACH_STEP = 24;
   function buildReach() {
-    const [W, H] = N.size(), land = W > H, pts = [], v = new THREE.Vector3();
+    const [W, H] = N.size(), pts = [], v = new THREE.Vector3();
     for (let x = R3.WALK.x0; x <= R3.WALK.x1 + 1; x += REACH_STEP) for (let z = R3.WALK.z0; z <= R3.WALK.z1 + 1; z += REACH_STEP) {
       const [cx, cz] = R3.clampWalk(x, z);
       if (Math.abs(cx - x) > 1 || Math.abs(cz - z) > 1) continue;
-      v.set(x, 0, z).project(camera); const yb = (1 - v.y) / 2 * H, xb = (v.x + 1) / 2 * W;
-      if (xb > 16 && xb < W - 16 && yb < H - (land ? 16 : 80)) pts.push([x, z]);
+      // the camera slides sideways to follow Niko, so only the height on screen matters here
+      v.set(x, 0, z).project(camera); const yb = (1 - v.y) / 2 * H;
+      if (yb < H - 80) pts.push([x, z]);
     }
     reach = pts.length > 6 ? pts : null;
   }
@@ -1495,11 +1442,11 @@ try {
   const clamp3 = (x, z) => nearestReach(...R3.clampWalk(x, z));
   // Where Niko sits while chatting: the floor spot the chat panel covers least.
   function chatSpot() {
-    const land = N.phone.dataset.orient === 'land', v = new THREE.Vector3();
+    const v = new THREE.Vector3();
     let best = null, bs = 1e9;
     for (const p of reach || [[60, -100]]) {
       v.set(p[0], 0, p[1]).project(camera);
-      const s = land ? v.x : -v.y;      // landscape: leftmost (panel is on the right); portrait: highest
+      const s = -v.y + Math.abs(p[0] - view.ca) / 2000;   // highest on screen, near the current view
       if (s < bs) { bs = s; best = p; }
     }
     return best.slice();
@@ -1510,7 +1457,6 @@ try {
     if (!W || !H) return;
     renderer.setSize(W, H, false);
     camera.aspect = W / H; camera.updateProjectionMatrix();
-    // portrait: the room sits in the upper part, clear of the bottom bar; landscape: right of centre
     frameRoom(W, H);
     buildReach();
     const c = N.cat, [rx, rz] = nearestReach(c.x, c.y);
@@ -1542,12 +1488,13 @@ try {
     return [(b.left - p.left) / S, (b.top - p.top) / S, (b.right - p.left) / S, (b.bottom - p.top) / S];
   }
   function wander() {
-    const [W, H] = N.size(), land = N.phone.dataset.orient === 'land';
-    let x0 = 24, y0 = 0, x1 = W - 24, y1 = H - 30;
+    const [W, H] = N.size();
+    // in the room Niko may also stroll into the corners out of frame (the camera follows)
+    let x0 = N.state.mode === 'title' ? 24 : -W * .3, y0 = 0, x1 = N.state.mode === 'title' ? W - 24 : W * 1.3, y1 = H - 30;
     if (N.state.mode === 'title') { const m = uiRect('menu'); if (m) x0 = Math.max(x0, m[2] + 24); }
     else {
       const d = uiRect('dock'); if (d) y1 = Math.min(y1, d[1] - 8);
-      const n = uiRect('note'); if (n) { if (land) x0 = Math.max(x0, n[2] + 24); else y0 = Math.max(y0, n[3] + 40); }
+      const n = uiRect('note'); if (n) y0 = Math.max(y0, n[3] + 40);
     }
     let best = null;
     for (let i = 0; i < 30; i++) {
@@ -1614,6 +1561,8 @@ try {
       gsap.to(perch, { p: wantBed ? 1 : 0, duration: reduce ? .01 : .55, ease: 'power1.inOut', onComplete: () => perch.hop = false });
     }
     const p = catPos();
+    const now = performance.now();
+    followCat(p.x, Math.min(.1, (now - (frame.t || now)) / 1000)); frame.t = now;
     const toCam = Math.atan2(camera.position.x - p.x, camera.position.z - p.z);
     const target = pose === 'walk' ? c.heading : pose === 'sleep' ? toCam + .9 : toCam;
     yaw3 += angTo(yaw3, target) * (pose === 'walk' ? .2 : .08);
