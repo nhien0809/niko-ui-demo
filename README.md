@@ -1,6 +1,10 @@
-# Niko - bản thử màn Nhà "Phòng của Niko"
+# Niko - bản thử giao diện "Phòng của Niko"
 
-Bản thử giao diện (web) cho màn Nhà của ứng dụng Niko: góc giường cạnh cửa sổ nhìn ra tán cây, nơi chú mèo Niko ngồi chờ bạn.
+Bản thử giao diện (web) cho ứng dụng Niko. Màn Nhà là góc giường cạnh cửa sổ nhìn ra tán cây, nơi chú mèo Niko ngồi chờ bạn. Màu giao diện lấy từ căn phòng: xanh rêu, gỗ mật ong, vải lanh kem.
+
+- Đủ 4 tab: Nhà, Ghi lại (tâm trạng, ghi lại không cần lời, thư gửi mình), Theo dõi (Hành trình, Nhật ký), Cài đặt.
+- "Nói chuyện với Niko" mở khung trò chuyện (câu trả lời mẫu).
+- Thư gửi mình: viết xong bấm "Giữ lại", phong bì hiện trên bàn trong phòng. Chạm phong bì để mở. Ngày chọn "Rất tệ" hoặc "Không vui", Niko mang thư ra.
 
 - Nắng và màu trời đổi theo giờ: sáng, trưa, chiều, chập tối, đêm có trăng (Niko nhắm mắt ngủ, đèn bàn sáng).
 - Trời mưa thì có mưa rơi trên cửa sổ.

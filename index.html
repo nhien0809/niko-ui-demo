@@ -9,21 +9,25 @@
    Same layout, same tokens, same accrued-object system; the room is redrawn with
    time-of-day light, weather and a blind, and animated with GSAP.
    Room coordinates stay on the 393x300 viewBox so the drawing can be ported back to the SwiftUI Canvas. */
+/* Tokens follow TramColor.swift, shifted gently toward the room: moss walls, honey wood, cream linen.
+   SOS stays terracotta so it keeps standing out. */
 :root{
-  --bg:#F6F0E7;--surface:#FFFCF6;--surface2:#EFE7DA;--desk:#E6DED1;--border:#E6DCCD;
-  --text:#33302B;--text2:#7B7367;--text3:#A79F92;
-  --sage:#7F9D8C;--sageDeep:#5F7D6C;--sageSoft:#E4ECE6;--sageText:#4E6B5C;
-  --peach:#E9A37E;--peachSoft:#FAEADE;
+  --bg:#F4F1E6;--surface:#FFFDF6;--surface2:#ECEADC;--desk:#E3E1D1;--border:#E2DECB;
+  --text:#2F3129;--text2:#71705F;--text3:#A2A08C;
+  --sage:#8CA06C;--sageDeep:#5E7346;--sageSoft:#E6EBD6;--sageText:#4B5D36;
+  --peach:#D9A15C;--peachSoft:#F6EBD5;--honeyText:#8A5F2C;
   --sos:#CF7A62;--sosText:#AE5A43;--sosBg:#EEE2DA;--sosSoft:#F7E3DC;
-  --focus:#5F7D6C;
+  --paper:#FFFBF1;--paperLine:#EFE6D3;
+  --focus:#5E7346;--onSage:#fff;
 }
 [data-ui=dark]{
-  --bg:#1E1B18;--surface:#282420;--surface2:#332E28;--desk:#14120F;--border:#3A342D;
-  --text:#F0E9DE;--text2:#A89E90;--text3:#7D7469;
-  --sage:#7C9C8B;--sageDeep:#93B0A0;--sageSoft:#2B3733;--sageText:#A9C4B5;
-  --peach:#DD9A77;--peachSoft:#3A2E26;
+  --bg:#1C1E18;--surface:#25271F;--surface2:#2F3128;--desk:#121410;--border:#393B30;
+  --text:#EEEBDD;--text2:#A7A690;--text3:#7B7A67;
+  --sage:#93A876;--sageDeep:#A6BB88;--sageSoft:#2B3223;--sageText:#B9CB9C;
+  --peach:#D7A867;--peachSoft:#352C1F;--honeyText:#E2BB80;
   --sos:#C4705A;--sosText:#E39A84;--sosBg:#2A221E;--sosSoft:#3B2B25;
-  --focus:#93B0A0;
+  --paper:#2A2A22;--paperLine:#36362C;
+  --focus:#A6BB88;--onSage:#182012;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
@@ -38,8 +42,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offs
 .status span:last-child{color:var(--text2);font-weight:500}
 header{display:flex;align-items:center;justify-content:space-between;padding:10px 24px 6px}
 #date{color:var(--text2);font-size:15px}
-#sosBtn{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--sos) 45%,transparent);color:var(--sosText);font-weight:600;font-size:15px;background:var(--bg)}
-#sosBtn:active{background:var(--sosSoft)}
+#sosBtn,.sosPill{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--sos) 45%,transparent);color:var(--sosText);font-weight:600;font-size:15px;background:var(--bg)}
+#sosBtn:active,.sosPill:active{background:var(--sosSoft)}
 
 /* room */
 #roomWrap{position:relative;flex:none}
@@ -54,8 +58,7 @@ main{flex:1;display:flex;flex-direction:column;padding:10px 24px 0;min-height:0}
 #bubble::before{content:"";position:absolute;top:-9px;left:var(--tail-x,70%);width:16px;height:16px;background:var(--surface);border-left:1px solid var(--border);border-top:1px solid var(--border);transform:translateX(-50%) rotate(45deg);border-radius:4px 0 0 0;transition:left .5s}
 #bubble .who{display:block;font-size:13px;font-weight:600;color:var(--sageText);margin-bottom:2px}
 .actions{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:0;padding:10px 0 2px}
-#primary{width:100%;min-height:56px;border-radius:20px;background:var(--sageDeep);color:#fff;font-weight:600;font-size:18px}
-[data-ui=dark] #primary{color:#14201a}
+#primary{width:100%;min-height:56px;border-radius:20px;background:var(--sageDeep);color:var(--onSage);font-weight:600;font-size:18px}
 #primary:active{filter:brightness(.94)}
 #later{min-height:44px;padding:0 16px;color:var(--text2);font-size:16px}
 #talk{min-height:44px;padding:0 12px;color:var(--text2);font-size:15px;display:flex;align-items:center;gap:8px}
@@ -63,6 +66,102 @@ nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);b
 nav button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;color:var(--text2);font-size:12px;font-weight:500}
 nav button[aria-current=page]{color:var(--sageDeep);font-weight:600}
 nav svg{width:24px;height:24px}
+
+/* tabs */
+#views{flex:1;min-height:0;display:flex;flex-direction:column}
+.view{flex:1;min-height:0;display:flex;flex-direction:column}
+.view[hidden]{display:none}
+.scroll{overflow-y:auto;padding:2px 20px 20px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.title{font-size:30px;line-height:1.15;margin:4px 4px 4px;font-weight:700;letter-spacing:-.01em}
+.lead{color:var(--text2);margin:0 4px 16px;font-size:15px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:18px;margin-bottom:12px}
+.card h3{margin:0 0 4px;font-size:17px;line-height:1.3}
+.card p{margin:0 0 12px;color:var(--text2);font-size:15px}
+.eyebrow{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--text3);text-transform:uppercase;margin:0 0 6px}
+.sub{font-size:15px;font-weight:600;color:var(--text2);margin:18px 4px 8px}
+.moods{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:8px 0 12px}
+.mood{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 8px;border-radius:16px;font-size:12px;color:var(--text2);border:1.5px solid transparent}
+.mood svg{width:40px;height:40px}
+.mood[aria-pressed=true]{background:var(--sageSoft);border-color:var(--sage);color:var(--sageText);font-weight:600}
+textarea,.field{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--surface2);border:1px solid transparent;border-radius:16px;padding:12px 14px;resize:none}
+textarea:focus,.field:focus{outline:none;border-color:var(--sage);background:var(--surface)}
+textarea::placeholder,.field::placeholder{color:var(--text3)}
+.btn.full{width:100%;margin-top:12px}
+.btn:disabled{opacity:.4;cursor:default}
+.btn2{min-height:48px;padding:0 16px;border-radius:16px;border:1.5px solid var(--border);background:var(--surface);font-weight:600}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px}
+.tile svg{width:30px;height:30px}
+.letterCard{display:flex;gap:14px;align-items:flex-start;background:var(--peachSoft);border-color:transparent}
+.letterCard .env{flex:none;width:52px;height:40px;margin-top:2px}
+.letterCard h3{color:var(--text)}
+.linkBtn{min-height:44px;font-weight:600;color:var(--honeyText);display:inline-flex;align-items:center;gap:6px}
+.segc{display:grid;grid-template-columns:1fr 1fr;background:var(--surface2);border-radius:14px;padding:3px;margin:4px 0 14px}
+.segc button{min-height:40px;border-radius:11px;font-weight:600;font-size:15px;color:var(--text2)}
+.segc button[aria-selected=true]{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(40,40,20,.1)}
+.chart{display:block;width:100%;height:auto}
+.chartLabels{display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin-top:4px}
+.task{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;text-align:left;border-top:1px solid var(--border)}
+.task:first-of-type{border-top:0}
+.task .ic,.row .ic{flex:none;width:34px;height:34px;border-radius:11px;background:var(--sageSoft);color:var(--sageDeep);display:grid;place-items:center}
+.task .ic svg,.row .ic svg{width:18px;height:18px}
+.task b{flex:1;font-weight:600;font-size:16px}
+.task small{font-size:13px;color:var(--text2)}
+.task small.done{color:var(--sageText);font-weight:600}
+.entry{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--border)}
+.entry:first-child{border-top:0;padding-top:2px}
+.entry .when{font-size:13px;color:var(--text3);min-width:44px;padding-top:2px;font-variant-numeric:tabular-nums}
+.entry b{display:block;font-weight:600;font-size:15px}
+.entry span{font-size:14px;color:var(--text2)}
+.rows{background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 14px;text-align:left;border-top:1px solid var(--border)}
+.row:first-child{border-top:0}
+.row .t{flex:1;font-size:16px}
+.row .t small{display:block;font-size:13px;color:var(--text2)}
+.row .v{color:var(--text2);font-size:14px}
+.row .chev{color:var(--text3);font-size:18px}
+.acct{display:flex;align-items:center;gap:14px}
+.acct img{width:52px;height:52px;object-fit:cover;object-position:50% 20%;border-radius:16px;background:var(--sageSoft)}
+.foot{font-size:13px;color:var(--text3);text-align:center;margin:10px 12px 4px}
+
+/* full-screen sheets: chat, letter writer, letter delivery (SOS still layers above them) */
+.sheet{position:absolute;inset:0;background:var(--bg);z-index:4;display:flex;flex-direction:column;transform:translateY(100%);visibility:hidden}
+.sheetbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:50px 12px 8px;gap:8px}
+.sheetbar h2{margin:0;font-size:17px;text-align:center}
+.sheetbar .l{justify-self:start}.sheetbar .r{justify-self:end}
+.barBtn{min-height:44px;padding:0 10px;color:var(--text2);font-size:16px}
+.barBtn.strong{color:var(--sageDeep);font-weight:700}
+.barBtn:disabled{opacity:.4;cursor:default}
+.sosPill{min-height:36px;padding:0 12px;font-size:14px}
+.who2{display:flex;align-items:center;gap:8px;font-weight:700}
+.who2 img{width:30px;height:30px;object-fit:cover;object-position:50% 18%;border-radius:10px;background:var(--sageSoft)}
+.msgs{flex:1;overflow-y:auto;padding:8px 18px 12px;display:flex;flex-direction:column;gap:8px;scrollbar-width:none}
+.msg{max-width:82%;padding:11px 15px;border-radius:20px;font-size:16px;line-height:1.4}
+.msg.niko{background:var(--surface);border:1px solid var(--border);align-self:flex-start;border-bottom-left-radius:6px}
+.msg.me{background:var(--sageDeep);color:var(--onSage);align-self:flex-end;border-bottom-right-radius:6px}
+.msg.note{align-self:center;background:none;color:var(--text3);font-size:13px;text-align:center;padding:4px 10px}
+.tools{display:flex;gap:8px;overflow-x:auto;padding:6px 16px 8px;scrollbar-width:none}
+.tools button{flex:none;white-space:nowrap;border:1px solid var(--border);background:var(--surface);border-radius:999px;min-height:36px;padding:0 14px;font-size:14px;color:var(--text2)}
+.composer{display:flex;gap:8px;padding:10px 14px 30px;border-top:1px solid var(--border);background:var(--surface)}
+.composer .field{border-radius:22px;padding:10px 16px;min-height:44px}
+.send{flex:none;width:44px;height:44px;border-radius:50%;background:var(--sageDeep);color:var(--onSage);display:grid;place-items:center}
+.send:disabled{opacity:.4}
+.wbody{flex:1;overflow-y:auto;padding:4px 22px 24px}
+.prompts{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.prompts button{text-align:left;min-height:44px;padding:8px 14px;border-radius:14px;background:var(--surface);border:1px dashed var(--border);color:var(--text2);font-size:15px}
+/* ruled letter paper; lines start after the top padding so each one sits under a line of text */
+.paper{background:var(--paper);background-image:repeating-linear-gradient(transparent 0 31px,var(--paperLine) 31px 32px);background-position:0 12px;background-attachment:local;border-radius:18px;padding:12px 18px;min-height:240px;line-height:32px;font-family:inherit;font-size:17px;color:var(--text)}
+textarea.paper{border:1px solid var(--border)}
+.privacy{display:flex;gap:8px;font-size:13px;color:var(--text2);margin-top:12px}
+.deliver{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 28px 34px;overflow-y:auto}
+.deliver img{width:120px;height:auto;margin:6px 0 8px}
+.deliver h2{font-size:24px;line-height:1.25;margin:0 0 8px}
+.deliver p{color:var(--text2);margin:0 0 22px}
+.deliver .btn{width:100%}
+.deliver[hidden]{display:none}
+.readBox{width:100%;text-align:left;white-space:pre-wrap;margin-bottom:10px}
 
 /* SOS sheet: opens straight to the hotlines, nothing in front of them */
 #dim{position:absolute;inset:0;background:rgba(20,16,12,.32);opacity:0;visibility:hidden;z-index:5}
@@ -76,7 +175,7 @@ nav svg{width:24px;height:24px}
 .breath{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--sageSoft);border-radius:20px;padding:18px}
 .ring{width:110px;height:110px;border-radius:50%;border:2px solid var(--sage);display:grid;place-items:center}
 #bDot{width:46px;height:46px;border-radius:50%;background:var(--sage)}
-.btn{min-height:48px;padding:0 22px;border-radius:16px;background:var(--sageDeep);color:#fff;font-weight:600}
+.btn{min-height:48px;padding:0 22px;border-radius:16px;background:var(--sageDeep);color:var(--onSage);font-weight:600}
 .ghost{background:none;color:var(--text2)}
 .list button{display:flex;justify-content:space-between;width:100%;min-height:52px;align-items:center;border-bottom:1px solid var(--border);text-align:left}
 #sosClose{display:block;margin:18px auto 0}
@@ -91,7 +190,7 @@ nav svg{width:24px;height:24px}
 #panel legend{font-weight:600;margin-bottom:6px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{min-height:36px;padding:0 12px;border-radius:999px;background:var(--surface);border:1px solid var(--border);color:var(--text2)}
-.seg button[aria-pressed=true]{background:var(--sageDeep);border-color:var(--sageDeep);color:#fff}
+.seg button[aria-pressed=true]{background:var(--sageDeep);border-color:var(--sageDeep);color:var(--onSage)}
 #panel small{display:block;color:var(--text2);margin-top:10px;line-height:1.5}
 
 @media (max-width:640px){
@@ -111,6 +210,8 @@ nav svg{width:24px;height:24px}
       <button id="sosBtn">Cần giúp ngay</button>
     </header>
 
+    <div id="views">
+    <section class="view" id="v-home" aria-label="Nhà">
     <div id="roomWrap">
       <svg id="room" viewBox="0 8 393 326" role="img" aria-label="Phòng của Niko: góc giường sát cửa sổ nhìn ra tán cây">
         <defs>
@@ -207,7 +308,8 @@ nav svg{width:24px;height:24px}
           <rect x="320" y="236" width="73" height="7" rx="2" fill="url(#deskG)"/><rect x="324" y="243" width="69" height="47" fill="#b07a3e"/><rect x="324" y="243" width="69" height="3" fill="#8f6230" opacity=".5"/>
           <g id="vase"><path d="M330 236c-2-6 0-12 4-14 4 2 6 8 4 14Z" fill="#8a9fae"/><g fill="none" stroke="#6f8a5c" stroke-width="1"><path d="M334 222l-3-12M334 222l2-14M334 222l6-10"/></g><circle cx="331" cy="209" r="2.6" fill="#f2b6a0"/><circle cx="336" cy="207" r="2.4" fill="#f6e2a4"/><circle cx="340" cy="211" r="2.4" fill="#e99a7a"/></g>
           <g id="lamp" data-obj><ellipse cx="366" cy="236" rx="7" ry="2" fill="#6b5a46"/><path d="M365 236V214h2v22Z" fill="#6b5a46"/><path d="M354 216h24l-5-14h-14Z" fill="#f6e3b4" class="lampShade"/></g>
-          <g id="envelope" data-obj><rect x="342" y="229" width="20" height="13" rx="1.5" fill="#fffcf6" stroke="#dfd0b8" stroke-width="1" transform="rotate(-6 352 235)"/><path d="M342 230l10 6 10-6" fill="none" stroke="#dfd0b8" stroke-width="1" transform="rotate(-6 352 235)"/><circle cx="352" cy="229" r="1.8" fill="#c4705a"/></g>
+          <circle id="envGlow" cx="348" cy="234" r="16" fill="#ffe7a8" opacity="0" filter="url(#blur1)"/>
+          <g id="envelope" data-obj class="hit"><title>Lá thư gửi mình</title><g transform="rotate(-5 348 234)"><rect x="336" y="226" width="24" height="16" rx="2" fill="#fffcf6" stroke="#d2bf9f" stroke-width="1"/><path d="M336.6 227l11.4 8 11.4-8" fill="none" stroke="#d2bf9f" stroke-width="1"/><circle cx="348" cy="234.6" r="2.3" fill="#c4705a"/></g></g>
         </g>
 
         <!-- light from the window, then the lamp; both sit above the tint -->
@@ -230,13 +332,142 @@ nav svg{width:24px;height:24px}
         <button id="talk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Nói chuyện với Niko</button>
       </div>
     </main>
+    </section>
+
+    <!-- Ghi lại -->
+    <section class="view" id="v-record" aria-label="Ghi lại" hidden>
+      <div class="scroll">
+        <h1 class="title anim">Ghi lại</h1>
+        <p class="lead anim">Hôm nay thế nào cũng được. Ghi lại một chút nếu bạn muốn.</p>
+        <div class="card anim">
+          <h3>Bây giờ bạn thấy thế nào?</h3>
+          <div class="moods" id="moods" role="group" aria-label="Tâm trạng"></div>
+          <textarea id="moodNote" rows="2" placeholder="Viết vài dòng nếu muốn… (không bắt buộc)"></textarea>
+          <button class="btn full" id="moodSave" disabled>Lưu lại</button>
+        </div>
+        <p class="sub anim">Hoặc ghi lại không cần lời</p>
+        <div class="tiles anim">
+          <button class="tile" data-wordless="photo"><svg viewBox="0 0 32 32" fill="none" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="24" height="19" rx="4" fill="#dcebe6" stroke="var(--sageDeep)"/><path d="M8 22c3-5 6-6 9-3s4 1 7-2" stroke="var(--sage)"/><circle cx="22" cy="12.5" r="2.5" fill="#e6bd55" stroke="none"/></svg>Chụp trời</button>
+          <button class="tile" data-wordless="pebble"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="11" cy="12" r="6" fill="#93ad72"/><circle cx="21" cy="12" r="6" fill="#e6bd55"/><circle cx="16" cy="20.5" r="6" fill="#e9a37e"/></svg>Chọn màu</button>
+          <button class="tile" data-wordless="pebble2"><svg viewBox="0 0 32 32" fill="none" stroke="var(--sageDeep)" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 21c4-9 7-9 9-4s5 5 7-2 4-6 6-3"/></svg>Vẽ một nét</button>
+        </div>
+        <p class="sub anim">Thư gửi mình</p>
+        <div class="card letterCard anim" id="letterCard"></div>
+      </div>
+    </section>
+
+    <!-- Theo dõi -->
+    <section class="view" id="v-track" aria-label="Theo dõi" hidden>
+      <div class="scroll">
+        <div class="segc anim" role="tablist" aria-label="Theo dõi">
+          <button role="tab" id="segJourney" aria-selected="true">Hành trình</button>
+          <button role="tab" id="segJournal" aria-selected="false">Nhật ký</button>
+        </div>
+        <div id="journey">
+          <h1 class="title anim">Hành trình</h1>
+          <p class="lead anim">Nhìn lại 14 ngày qua. Không xếp hạng, không so sánh.</p>
+          <div class="card anim">
+            <h3>Cảm giác mỗi ngày</h3>
+            <p>Ngày trống là ngày bạn nghỉ. Như vậy cũng ổn.</p>
+            <svg class="chart" id="chart" viewBox="0 0 300 96" aria-label="Biểu đồ cảm giác 14 ngày"></svg>
+            <div class="chartLabels"><span>14 ngày trước</span><span>Hôm nay</span></div>
+          </div>
+          <div class="card anim">
+            <span class="eyebrow">Tuần 2 trong 6</span>
+            <h3>Việc của tuần này</h3>
+            <p>Không có gì phải đuổi kịp. Bạn đi tiếp từ hôm nay.</p>
+            <div id="tasks"></div>
+          </div>
+          <div class="card anim">
+            <span class="eyebrow">Khi bạn muốn tự kiểm tra</span>
+            <p>Vài câu ngắn để cùng nhìn lại hai tuần qua. Bạn có thể đo lại mỗi 2 tuần.</p>
+            <div class="btns"><button class="btn2" data-proto>Tâm trạng (PHQ-9)</button><button class="btn2" data-proto>Lo âu (GAD-7)</button></div>
+          </div>
+          <button class="btn2 anim" style="width:100%" data-proto>Xem lại tuần này cùng Niko</button>
+        </div>
+        <div id="journal" hidden>
+          <h1 class="title">Nhật ký</h1>
+          <p class="lead">Tab này không bao giờ có chấm đỏ. Cuốn sổ mới chỉ hiện thành thẻ, không thành thông báo.</p>
+          <div id="entries"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cài đặt -->
+    <section class="view" id="v-settings" aria-label="Cài đặt" hidden>
+      <div class="scroll">
+        <h1 class="title anim">Cài đặt</h1>
+        <div class="card anim acct" style="margin-top:12px"><img id="acctCat" src="assets/cat-orange-awake.png" alt=""><div style="flex:1"><h3>Đang dùng ẩn danh</h3><p style="margin:0;font-size:14px">Liên kết để không mất dữ liệu khi đổi máy.</p></div></div>
+        <button class="btn2 anim" style="width:100%;margin-bottom:16px" data-proto>Liên kết Google</button>
+        <p class="sub anim">Niko và bạn</p>
+        <div class="rows anim">
+          <button class="row" data-proto><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg></span><span class="t">Đổi tên Niko</span><span class="chev">›</span></button>
+          <button class="row" id="rowTheme"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></span><span class="t">Chế độ hiển thị</span><span class="v" id="themeVal">Sáng</span><span class="chev">›</span></button>
+          <button class="row" data-proto><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg></span><span class="t">Lời nhắn từ Niko<small>Một lần mỗi ngày, giờ bạn chọn</small></span><span class="chev">›</span></button>
+          <button class="row" data-proto><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><span class="t">Quyền truy cập</span><span class="chev">›</span></button>
+        </div>
+        <p class="sub anim">An toàn và hỗ trợ</p>
+        <div class="rows anim">
+          <button class="row" data-proto><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg></span><span class="t">Kế hoạch an toàn</span><span class="chev">›</span></button>
+          <button class="row" data-proto><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 11h5M18.5 8.5v5"/></svg></span><span class="t">Kết nối với bác sĩ</span><span class="chev">›</span></button>
+          <button class="row" data-proto><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg></span><span class="t">Gửi cho bác sĩ<small>Xuất PDF hoặc chia sẻ hồ sơ</small></span><span class="chev">›</span></button>
+        </div>
+        <p class="sub anim">Dữ liệu và ứng dụng</p>
+        <div class="rows anim">
+          <button class="row" data-proto><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3 3 7 3s7-1.3 7-3"/></svg></span><span class="t">Dữ liệu của bạn<small>Số bạn đã lưu, việc bạn đã viết</small></span><span class="chev">›</span></button>
+          <button class="row" data-proto><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="t">Về ứng dụng này</span><span class="chev">›</span></button>
+          <button class="row" data-proto><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 4l2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/></svg></span><span class="t">Đánh giá ứng dụng</span><span class="chev">›</span></button>
+          <button class="row" data-proto><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></svg></span><span class="t">Đăng xuất</span><span class="chev">›</span></button>
+        </div>
+        <p class="foot">Phiên bản 0.1 · Niko là nhân vật AI, không phải người thật. App không thay thế bác sĩ hay chuyên gia tâm lý.</p>
+      </div>
+    </section>
+    </div>
 
     <nav aria-label="Điều hướng chính">
-      <button aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7v9h-17z"/></svg>Nhà</button>
-      <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg>Ghi lại</button>
-      <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 20v-6M12 20V6M18 20v-9"/></svg>Theo dõi</button>
-      <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/></svg>Cài đặt</button>
+      <button data-tab="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7v9h-17z"/></svg>Nhà</button>
+      <button data-tab="record"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg>Ghi lại</button>
+      <button data-tab="track"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 20v-6M12 20V6M18 20v-9"/></svg>Theo dõi</button>
+      <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/></svg>Cài đặt</button>
     </nav>
+
+    <!-- chat with Niko -->
+    <section class="sheet" id="chat" role="dialog" aria-modal="true" aria-label="Trò chuyện với Niko">
+      <div class="sheetbar"><button class="barBtn l" data-close>‹ Nhà</button><span class="who2"><img class="catFace" src="assets/cat-orange-awake.png" alt="">Niko</span><button class="sosPill r" data-sos>Cần giúp ngay</button></div>
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+      <div class="tools" aria-label="Bài tập nhanh"><button data-tool="breath">Bài thở chậm</button><button data-tool="ground">Neo đậu 5-4-3-2-1</button><button data-tool="note">Ghi lại một suy nghĩ</button></div>
+      <form class="composer" id="composer"><input class="field" id="chatIn" autocomplete="off" placeholder="Nhắn cho Niko…" aria-label="Nhắn cho Niko"><button class="send" id="chatSend" aria-label="Gửi" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
+    </section>
+
+    <!-- write a letter to yourself -->
+    <section class="sheet" id="write" role="dialog" aria-modal="true" aria-labelledby="writeTitle">
+      <div class="sheetbar"><button class="barBtn l" data-close>Đóng</button><h2 id="writeTitle">Thư gửi mình</h2><button class="barBtn strong r" id="keep" disabled>Giữ lại</button></div>
+      <div class="wbody">
+        <p class="lead" style="margin:4px 0 0">Bạn của bạn ở tương lai sẽ đọc cái này vào một ngày nặng nề.</p>
+        <div class="prompts" aria-label="Gợi ý"><button>Điều hôm nay mình biết ơn…</button><button>Việc từng giúp mình thấy nhẹ hơn…</button><button>Người mình có thể nhắn…</button></div>
+        <textarea class="paper" id="lText" rows="8" placeholder="Gửi mình của một ngày khó,"></textarea>
+        <p class="privacy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none;margin-top:2px"><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Chỉ mình bạn đọc được thư này. Niko không đọc, không dùng nó để trả lời chat.</p>
+      </div>
+    </section>
+
+    <!-- Niko brings the letter out -->
+    <section class="sheet" id="deliver" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+      <div class="sheetbar"><span></span><span></span><button class="sosPill r" data-sos>Cần giúp ngay</button></div>
+      <div class="deliver" id="dAsk">
+        <img class="catFace" src="assets/cat-orange-awake.png" alt="">
+        <svg width="64" height="46" viewBox="0 0 64 46" aria-hidden="true"><rect x="2" y="2" width="60" height="42" rx="5" fill="var(--paper)" stroke="#d9c7aa" stroke-width="2"/><path d="M3 4l29 20L61 4" fill="none" stroke="#d9c7aa" stroke-width="2"/><circle cx="32" cy="24" r="5" fill="#c4705a"/></svg>
+        <h2 id="dTitle" style="margin-top:14px">Trước đây bạn viết một lá thư cho chính mình.</h2>
+        <p id="dSub">Hôm nay có vẻ là một ngày nặng nề. Niko đi lấy nó ra rồi.</p>
+        <button class="btn" id="dRead">Đọc bây giờ</button>
+        <button class="btn ghost" id="dLater" style="width:100%">Chưa đọc - để nó đợi tiếp</button>
+      </div>
+      <div class="deliver" id="dShow" hidden>
+        <p id="dDate" style="margin:6px 0 10px">Bạn viết ngày …</p>
+        <div class="paper readBox" id="dText"></div>
+        <p class="small" style="margin:0 0 18px">Lá thư vẫn nằm trên bàn trong phòng, đọc lại lúc nào cũng được.</p>
+        <button class="btn" id="dDone">Xong</button>
+      </div>
+    </section>
 
     <div id="dim"></div>
     <section id="sos" role="dialog" aria-modal="true" aria-labelledby="sosTitle">
@@ -258,7 +489,7 @@ nav svg{width:24px;height:24px}
 
   <aside id="panel">
     <h1>Phòng của Niko</h1>
-    <p>Bản vẽ lại màn Nhà trên main: giữ bố cục, màu và lời của Niko; căn phòng là góc giường sát cửa sổ nhìn ra tán cây, nắng đổi theo giờ, có mưa và rèm kéo.</p>
+    <p>Bản vẽ lại app trên main: đủ 4 tab, trò chuyện và thư gửi mình. Màu giao diện lấy từ căn phòng: xanh rêu của tường, gỗ mật ong, vải lanh kem.</p>
     <fieldset><legend>Giờ trong ngày</legend><div class="seg" data-key="time">
       <button data-v="auto">Giờ thật</button><button data-v="morning">Sáng</button><button data-v="noon">Trưa</button><button data-v="afternoon">Chiều</button><button data-v="evening">Chập tối</button><button data-v="night">Đêm</button></div></fieldset>
     <fieldset><legend>Thời tiết</legend><div class="seg" data-key="weather"><button data-v="sun">Nắng</button><button data-v="rain">Mưa</button></div></fieldset>
@@ -266,7 +497,8 @@ nav svg{width:24px;height:24px}
     <fieldset><legend>Màu lông của Niko</legend><div class="seg" data-key="coat"><button data-v="orange">Cam</button><button data-v="brown">Nâu</button><button data-v="grey">Xám</button><button data-v="white">Trắng</button><button data-v="black">Đen</button></div></fieldset>
     <fieldset><legend>Đồ trong phòng (có được từ việc thật)</legend><div class="seg" data-key="objs" data-multi>
       <button data-v="plant">Cây</button><button data-v="leaf">Chiếc lá</button><button data-v="pebble">Viên sỏi</button><button data-v="photo">Tấm ảnh</button><button data-v="shelf">Kệ</button><button data-v="notebook">Sổ trên kệ</button><button data-v="lamp">Đèn</button><button data-v="envelope">Lá thư</button></div></fieldset>
-    <small>Chạm vào ô kính để kéo rèm. Mèo dựng từ gói “ALL THE CATS” (Live2D), xuất thành ảnh tĩnh. Số liệu là dữ liệu mẫu. App không thay thế bác sĩ hay chuyên gia tâm lý.</small>
+    <button class="btn2" id="resetDemo" style="width:100%;min-height:40px;font-size:14px">Làm lại từ đầu (xoá thư và nhật ký thử)</button>
+    <small>Thử: Ghi lại → Viết một lá thư → Giữ lại, phong bì sẽ hiện trên bàn trong phòng; chọn “Rất tệ” rồi Lưu lại để Niko mang thư ra. Chạm vào ô kính để kéo rèm. Mèo dựng từ gói “ALL THE CATS” (Live2D), xuất thành ảnh tĩnh. Số liệu là dữ liệu mẫu. App không thay thế bác sĩ hay chuyên gia tâm lý.</small>
   </aside>
 </div>
 
@@ -454,13 +686,16 @@ function applyAll(animate) {
     else img.setAttribute('href', src);
   }
 
+  $$('.catFace, #acctCat').forEach(i => { i.src = `assets/cat-${state.coat}-awake.png`; });
+
   // objects only ever appear: pop in, fade out when switched off in the preview
   if (state.objs.has('notebook')) state.objs.add('shelf');
   $$('[data-obj]').forEach(el => {
     const on = state.objs.has(el.id), was = el.style.display !== 'none';
     if (on && !was) {
       el.style.display = '';
-      if (animate && !reduce) { const b = el.getBBox(); gsap.fromTo(el, { scale: .3, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, svgOrigin: `${b.x + b.width / 2} ${b.y + b.height}`, duration: .6, ease: 'back.out(2.2)' }); }
+      // Grow from the bottom centre, then drop the transform so nothing is left offset.
+      if (animate && !reduce) gsap.fromTo(el, { scale: .3, autoAlpha: 0, transformOrigin: '50% 100%', smoothOrigin: false }, { scale: 1, autoAlpha: 1, duration: .6, ease: 'back.out(2.2)', onComplete: () => gsap.set(el, { clearProps: 'transform' }) });
     } else if (!on && was) {
       if (animate && !reduce) gsap.to(el, { autoAlpha: 0, duration: .25, onComplete: () => { el.style.display = 'none'; gsap.set(el, { autoAlpha: 1 }); } });
       else el.style.display = 'none';
@@ -495,12 +730,12 @@ $('#catImg').addEventListener('click', () => {
 });
 $('#later').addEventListener('click', () => setLine('Ừ, không sao. Mình vẫn ở đây.', true));
 $('#primary').addEventListener('click', () => toast('Bản thử: phần này chưa nối với app.'));
-$('#talk').addEventListener('click', () => toast('Bản thử: khung trò chuyện ở trong app thật.'));
-$$('nav button').forEach(b => b.addEventListener('click', () => { if (b.getAttribute('aria-current') !== 'page') toast('Bản thử chỉ vẽ lại màn Nhà.'); }));
 
 // SOS: opens at once, hotlines first; focus moves into the sheet
 let breathTl = null;
+let sosOpener = null;
 function openSos() {
+  sosOpener = document.activeElement;
   gsap.set(['#dim', '#sos'], { visibility: 'visible' });
   gsap.to('#dim', { opacity: 1, duration: .2 * D });
   gsap.to('#sos', { transform: 'translateY(0%)', duration: .35 * D, ease: 'power3.out' });
@@ -510,12 +745,12 @@ function closeSos() {
   stopBreath();
   gsap.to('#dim', { opacity: 0, duration: .2 * D, onComplete: () => gsap.set('#dim', { visibility: 'hidden' }) });
   gsap.to('#sos', { transform: 'translateY(105%)', duration: .3 * D, ease: 'power2.in', onComplete: () => gsap.set('#sos', { visibility: 'hidden' }) });
-  $('#sosBtn').focus();
+  (sosOpener && document.contains(sosOpener) ? sosOpener : $('#sosBtn')).focus();
 }
 $('#sosBtn').addEventListener('click', openSos);
 $('#sosClose').addEventListener('click', closeSos);
 $('#dim').addEventListener('click', closeSos);
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#sos').style.visibility === 'visible') closeSos(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('#sos').style.visibility === 'visible') closeSos(); else if (openSheetEl()) closeSheet(openSheetEl()); });
 $$('[data-proto]').forEach(b => b.addEventListener('click', () => toast('Bản thử: mục này mở trong app thật.')));
 function stopBreath() { if (breathTl) { breathTl.kill(); breathTl = null; gsap.to('#bDot', { scale: 1, duration: .4 }); $('#bLabel').textContent = 'Sẵn sàng khi bạn sẵn sàng'; $('#bStart').textContent = 'Bắt đầu thở'; } }
 $('#bStart').addEventListener('click', () => {
@@ -527,6 +762,203 @@ $('#bStart').addEventListener('click', () => {
     .call(() => lab.textContent = 'Giữ nhẹ').to('#bDot', { scale: 2.1, duration: 4 })
     .call(() => lab.textContent = 'Thở ra').to('#bDot', { scale: 1, duration: 6 });
 });
+
+/* ---------- tabs ---------- */
+function showTab(name, animate = true) {
+  $$('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === name ? 'page' : 'false'));
+  $$('.view').forEach(v => { v.hidden = v.id !== 'v-' + name; });
+  if (name === 'record') renderRecord();
+  if (name === 'track') renderTrack();
+  if (name === 'settings') $('#themeVal').textContent = state.ui === 'dark' ? 'Tối' : 'Sáng';
+  const v = $('#v-' + name), sc = v.querySelector('.scroll');
+  if (sc) sc.scrollTop = 0;
+  if (animate && !reduce) gsap.fromTo(v.querySelectorAll(name === 'home' ? '#roomWrap, main > *' : '.anim'), { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .35, stagger: .035 });
+  state.tab = name; save();
+}
+$$('nav button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+/* ---------- sheets (chat, letter writer, letter delivery) ---------- */
+let sheetOpener = null;
+function openSheet(id) {
+  sheetOpener = document.activeElement;
+  gsap.set(id, { visibility: 'visible' });
+  gsap.to(id, { y: '0%', duration: .4 * D, ease: 'power3.out' });
+}
+function closeSheet(id) {
+  gsap.to(id, { y: '100%', duration: .3 * D, ease: 'power2.in', onComplete: () => gsap.set(id, { visibility: 'hidden' }) });
+  if (sheetOpener && document.contains(sheetOpener)) sheetOpener.focus();
+}
+const openSheetEl = () => ['#chat', '#write', '#deliver'].find(id => $(id).style.visibility === 'visible');
+$$('[data-close]').forEach(b => b.addEventListener('click', () => closeSheet('#' + b.closest('.sheet').id)));
+$$('[data-sos]').forEach(b => b.addEventListener('click', openSos));
+gsap.set('.sheet', { y: '100%' });
+
+/* ---------- Ghi lại: mood, wordless, letter card ---------- */
+const MOODS = ['Rất tệ', 'Không vui', 'Bình thường', 'Ổn', 'Vui'];
+const MOUTH = ['M8 17.2q4-4.2 8 0', 'M8.5 16.4q3.5-2 7 0', 'M8.6 15.4h6.8', 'M8.5 14.6q3.5 2 7 0', 'M8 14q4 4.4 8 0'];
+const FACE = ['#c9b9a6', '#d4c39a', '#d9cf9c', '#bfcf98', '#a9c486'];
+function face(i) {
+  return `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="${FACE[i]}" opacity=".55"/><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/><path d="${MOUTH[i]}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+}
+let pickedMood = null;
+$('#moods').innerHTML = MOODS.map((m, i) => `<button class="mood" data-m="${i + 1}" aria-pressed="false">${face(i)}${m}</button>`).join('');
+$$('.mood').forEach(b => b.addEventListener('click', () => {
+  pickedMood = +b.dataset.m;
+  $$('.mood').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $('#moodSave').disabled = false;
+  if (!reduce) gsap.fromTo(b.querySelector('svg'), { scale: .8 }, { scale: 1, duration: .4, ease: 'back.out(3)' });
+}));
+const pending = () => !!(state.letter && !state.letter.read);
+$('#moodSave').addEventListener('click', () => {
+  const m = pickedMood, note = $('#moodNote').value.trim();
+  addEntry({ kind: 'mood', m, note });
+  state.today = m; state.objs.add('shelf'); save();
+  pickedMood = null; $('#moodNote').value = ''; $('#moodSave').disabled = true;
+  $$('.mood').forEach(x => x.setAttribute('aria-pressed', 'false'));
+  applyAll(false);
+  if (m <= 2 && pending()) { openDeliver('hard'); return; }
+  if (m <= 2) toast('Cảm ơn bạn đã ghi lại. Nút “Cần giúp ngay” luôn ở góc trên nếu bạn cần.');
+  else if (m >= 4 && !pending()) toast('Đã ghi lại. Hôm nay nhẹ hơn, muốn viết một lá thư cho ngày khó không?');
+  else toast('Đã ghi lại. Cảm ơn bạn.');
+});
+$$('[data-wordless]').forEach(b => b.addEventListener('click', () => {
+  const k = b.dataset.wordless, obj = k === 'photo' ? 'photo' : 'pebble';
+  addEntry({ kind: 'wordless', what: b.textContent.trim() });
+  state.objs.add(obj); save(); applyAll(false);
+  toast(obj === 'photo' ? 'Bản thử: một tấm ảnh trời đã treo lên tường phòng.' : 'Bản thử: một viên sỏi màu đã nằm dưới thảm.');
+}));
+const ENV_SVG = '<svg class="env" viewBox="0 0 52 40" aria-hidden="true"><rect x="2" y="2" width="48" height="36" rx="5" fill="var(--paper)" stroke="#d2bf9f" stroke-width="1.6"/><path d="M3 4l23 17L49 4" fill="none" stroke="#d2bf9f" stroke-width="1.6"/><circle cx="26" cy="21" r="4" fill="#c4705a"/></svg>';
+function renderRecord() {
+  const c = $('#letterCard');
+  c.innerHTML = pending()
+    ? `${ENV_SVG}<div><h3>Bạn có một lá thư đang đợi trong phòng</h3><p>Niko cất nó trên bàn, cạnh cây đèn. Mở lúc nào cũng được, hoặc để Niko mang ra vào một ngày khó.</p><button class="linkBtn" id="lcOpen">Mở thư bây giờ ›</button></div>`
+    : `${ENV_SVG}<div><h3>Thư gửi mình ngày khó</h3><p>Viết vài dòng cho một ngày bạn thấy nặng nề. Niko sẽ giữ và mang ra đúng lúc.</p><button class="linkBtn" id="lcWrite">Viết một lá thư ›</button></div>`;
+  $('#lcOpen')?.addEventListener('click', () => openDeliver('room'));
+  $('#lcWrite')?.addEventListener('click', openWrite);
+}
+
+/* ---------- letter: write, keep in the room, bring out ---------- */
+function openWrite() { $('#lText').value = ''; $('#keep').disabled = true; openSheet('#write'); setTimeout(() => $('#lText').focus(), 420 * D); }
+$('#lText').addEventListener('input', () => { $('#keep').disabled = !$('#lText').value.trim(); });
+$$('.prompts button').forEach(b => b.addEventListener('click', () => {
+  const t = $('#lText'); t.value = (t.value.trim() ? t.value.trimEnd() + '\n\n' : '') + b.textContent.replace('…', ' ');
+  t.dispatchEvent(new Event('input')); t.focus(); t.setSelectionRange(t.value.length, t.value.length);
+}));
+$('#keep').addEventListener('click', () => {
+  const text = $('#lText').value.trim(); if (!text) return;
+  state.letter = { text, at: Date.now(), read: false };
+  addEntry({ kind: 'letter' });
+  sheetOpener = null; closeSheet('#write');
+  showTab('home', false);
+  // The written letter leaves an envelope on the desk, like room.acquire(.envelope) on main.
+  const fresh = !state.objs.has('envelope');
+  if (!fresh) $('#envelope').style.display = 'none';
+  state.objs.add('envelope'); save();
+  setTimeout(() => {
+    applyAll(true);
+    glowEnvelope();
+    setTimeout(() => setLine('Mình cất lá thư lên bàn rồi. Ngày nào thấy nặng, mình mang ra cho bạn.', true), 500 * D);
+    toast('Lá thư đang đợi trong phòng');
+  }, 380 * D);
+});
+function glowEnvelope() {
+  if (reduce) { gsap.set('#envGlow', { opacity: .5 }); gsap.to('#envGlow', { opacity: 0, delay: 2 }); return; }
+  gsap.timeline({ delay: .3 }).to('#envGlow', { opacity: .9, duration: .6, ease: 'sine.inOut', repeat: 3, yoyo: true }).to('#envGlow', { opacity: 0, duration: .8 });
+}
+function fmtDay(t) { const d = new Date(t); return `${d.getDate()} tháng ${d.getMonth() + 1}`; }
+function openDeliver(reason) {
+  if (!state.letter) return;
+  $('#dAsk').hidden = false; $('#dShow').hidden = true;
+  $('#dSub').textContent = reason === 'hard' ? 'Hôm nay có vẻ là một ngày nặng nề. Niko đi lấy nó ra rồi.' : 'Lá thư vẫn nằm trên bàn, đợi bạn. Mở lúc nào cũng được.';
+  openSheet('#deliver');
+  if (!reduce) gsap.fromTo('#dAsk > *', { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .45, stagger: .07, delay: .2 });
+}
+$('#envelope').addEventListener('click', () => openDeliver('room'));
+$('#dLater').addEventListener('click', () => { closeSheet('#deliver'); toast('Lá thư vẫn đợi trên bàn.'); });
+$('#dRead').addEventListener('click', () => {
+  $('#dDate').textContent = `Bạn viết ngày ${fmtDay(state.letter.at)}`;
+  $('#dText').textContent = state.letter.text;
+  if (reduce) { $('#dAsk').hidden = true; $('#dShow').hidden = false; return; }
+  gsap.to('#dAsk', { autoAlpha: 0, y: -8, duration: .2, onComplete: () => {
+    $('#dAsk').hidden = true; gsap.set('#dAsk', { autoAlpha: 1, y: 0 }); $('#dShow').hidden = false;
+    gsap.fromTo('#dShow > *', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: .45, stagger: .08 });
+  } });
+});
+$('#dDone').addEventListener('click', () => {
+  state.letter.read = true; save(); closeSheet('#deliver');
+  if (!$('#v-home').hidden) setLine('Cảm ơn bạn đã đọc. Lá thư vẫn ở trên bàn nếu bạn muốn đọc lại.', true);
+  if (!$('#v-record').hidden) renderRecord();
+});
+
+/* ---------- Theo dõi ---------- */
+const SAMPLE = [3, null, 2, 3, 3, null, 4, 3, 2, null, 3, 4, 3];   // sample data, 13 past days
+function renderTrack() {
+  const days = [...SAMPLE, state.today || null], W = 300, H = 96, x = i => 10 + i * (W - 20) / 13, y = m => H - 10 - (m - 1) * (H - 20) / 4;
+  let g = `<path d="M10 ${y(3)}H290" stroke="var(--border)" stroke-dasharray="3 4"/>`, seg = '';
+  days.forEach((m, i) => { if (m && days[i - 1]) seg += `M${x(i - 1)} ${y(days[i - 1])}L${x(i)} ${y(m)}`; });
+  g += `<path d="${seg}" fill="none" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" opacity=".55"/>`;
+  days.forEach((m, i) => { g += m ? `<circle cx="${x(i)}" cy="${y(m)}" r="${i === 13 ? 6 : 4.5}" fill="${i === 13 ? 'var(--sageDeep)' : 'var(--sage)'}"/>` : `<circle cx="${x(i)}" cy="${H - 6}" r="2" fill="var(--text3)" opacity=".5"/>`; });
+  $('#chart').innerHTML = g;
+  const T = [['Hơi thở', 'Đã xong hôm nay ✓', 1, '<path d="M4 9h11a3 3 0 1 0-3-3M4 15h14a3 3 0 1 1-3 3"/>'], ['Thiên nhiên', 'Đang làm', 0, '<path d="M12 21V11M12 11c-4 0-7-3-7-7 4 0 7 3 7 7zM12 14c3 0 6-2 6-6-3 0-6 2-6 6z"/>'], ['Vận động', 'Chạm để bắt đầu', 0, '<circle cx="13" cy="4.5" r="2"/><path d="M9 21l2-6 3 3v3M7 12l3-4h4l2 4 3 1M10 8l-1 6"/>'], ['Kết nối', 'Chạm để bắt đầu', 0, '<path d="M4 6h16v10H9l-5 4z"/>']];
+  $('#tasks').innerHTML = T.map(([n, s, d, ic]) => `<button class="task" data-proto><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></span><b>${n}</b><small class="${d ? 'done' : ''}">${s}</small></button>`).join('');
+  $$('#tasks [data-proto]').forEach(b => b.addEventListener('click', () => toast('Bản thử: mục này mở trong app thật.')));
+  renderJournal();
+}
+function setSeg(j) {
+  $('#segJourney').setAttribute('aria-selected', !j); $('#segJournal').setAttribute('aria-selected', j);
+  $('#journey').hidden = j; $('#journal').hidden = !j;
+  if (!reduce) gsap.fromTo(j ? '#journal > *' : '#journey > *', { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: .3, stagger: .03 });
+}
+$('#segJourney').addEventListener('click', () => setSeg(false));
+$('#segJournal').addEventListener('click', () => setSeg(true));
+function addEntry(e) { state.journal = [{ ...e, at: Date.now() }, ...(state.journal || [])].slice(0, 30); save(); }
+function renderJournal() {
+  const hm = t => { const d = new Date(t); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  const row = e => e.kind === 'mood' ? `<div class="entry"><span class="when">${e.time || hm(e.at)}</span><div><b>${MOODS[e.m - 1]}</b>${e.note ? `<span>${esc(e.note)}</span>` : ''}</div></div>`
+    : e.kind === 'letter' ? `<div class="entry"><span class="when">${e.time || hm(e.at)}</span><div><b>Bạn viết một lá thư gửi mình</b><span>Lá thư nằm trên bàn trong phòng. Nội dung chỉ mình bạn đọc.</span></div></div>`
+    : `<div class="entry"><span class="when">${e.time || hm(e.at)}</span><div><b>Ghi lại không cần lời</b><span>${esc(e.what)}</span></div></div>`;
+  const today = state.journal || [];
+  const yest = [{ kind: 'mood', m: 3, note: 'Đi bộ một vòng quanh hồ, thấy dễ thở hơn.', time: '20:40' }, { kind: 'wordless', what: 'Chụp trời', time: '17:05' }];
+  $('#entries').innerHTML =
+    `<p class="sub" style="margin-top:4px">Hôm nay</p><div class="card">${today.length ? today.map(row).join('') : '<p style="margin:0">Chưa có gì ở đây. Khi bạn ghi lại điều gì, nó sẽ hiện ở đây một cách nhẹ nhàng.</p>'}</div>` +
+    `<p class="sub">Hôm qua</p><div class="card">${yest.map(row).join('')}</div>` +
+    `<div class="card" style="display:flex;gap:12px;align-items:center"><span class="ic" style="flex:none;width:40px;height:40px;border-radius:12px;background:var(--peachSoft);display:grid;place-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--honeyText)" stroke-width="2" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M8 4v13"/></svg></span><div><h3>Cuốn sổ trên kệ</h3><p style="margin:0;font-size:14px">Niko có một cuốn sổ nhỏ về giấc ngủ cho bạn. Mở khi nào bạn muốn.</p></div></div>`;
+}
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+/* ---------- Cài đặt ---------- */
+$('#rowTheme').addEventListener('click', () => { state.ui = state.ui === 'dark' ? 'light' : 'dark'; save(); applyAll(true); $('#themeVal').textContent = state.ui === 'dark' ? 'Tối' : 'Sáng'; });
+
+/* ---------- chat with Niko (canned replies in the prototype) ---------- */
+const RISK = /(tự tử|tự sát|không muốn sống|muốn chết|kết thúc tất cả|tự làm đau|tự hại)/i;
+function say(who, text) {
+  const m = document.createElement('div'); m.className = 'msg ' + who; m.textContent = text;
+  $('#msgs').appendChild(m); $('#msgs').scrollTop = 1e6;
+  if (!reduce) gsap.from(m, { autoAlpha: 0, y: 8, duration: .3 });
+}
+function nikoSays(text, then) { setTimeout(() => { say('niko', text); then && then(); }, 650 * D); }
+function openChat() {
+  if (!$('#msgs').children.length) {
+    say('note', 'Niko là nhân vật AI, không phải người thật, và không thay thế bác sĩ.');
+    say('niko', isNight() ? 'Khuya rồi mà bạn vẫn ở đây. Muốn kể gì cũng được, hoặc chỉ ngồi yên cũng được.' : 'Mình đây. Hôm nay bạn muốn kể gì cũng được, hoặc chỉ ngồi yên với mình cũng được.');
+  }
+  openSheet('#chat');
+}
+$('#talk').addEventListener('click', openChat);
+$('#chatIn').addEventListener('input', () => { $('#chatSend').disabled = !$('#chatIn').value.trim(); });
+$('#composer').addEventListener('submit', e => {
+  e.preventDefault();
+  const t = $('#chatIn').value.trim(); if (!t) return;
+  say('me', t); $('#chatIn').value = ''; $('#chatSend').disabled = true;
+  if (RISK.test(t)) nikoSays('Cảm ơn bạn đã nói với mình. Bạn không phải một mình đâu. Mình mở danh sách những nơi có người nghe bạn ngay bây giờ nhé.', () => setTimeout(openSos, 500 * D));
+  else nikoSays(pick(['Mình nghe đây. Bạn kể tiếp nếu muốn, không cần vội.', 'Nghe có vẻ hôm nay hơi nặng. Mình ngồi đây với bạn.', 'Cảm ơn bạn đã kể. Bạn muốn thở chậm cùng mình một chút không?']));
+});
+$$('[data-tool]').forEach(b => b.addEventListener('click', () => {
+  const k = b.dataset.tool;
+  if (k === 'breath') { say('me', 'Bài thở chậm'); nikoSays('Mình thở cùng bạn nhé. Hít vào 4 giây… giữ 4 giây… thở ra 6 giây. Lặp lại vài lần, theo nhịp của bạn.'); }
+  else if (k === 'ground') { say('me', 'Neo đậu 5-4-3-2-1'); nikoSays('Thử nhìn quanh: 5 thứ bạn thấy, 4 thứ bạn chạm được, 3 âm thanh, 2 mùi, 1 vị. Không cần đúng, chỉ cần để ý.'); }
+  else { closeSheet('#chat'); setTimeout(() => showTab('record'), 300 * D); }
+}));
 
 /* ---------- preview panel ---------- */
 function syncPanel() {
@@ -542,6 +974,11 @@ $$('.seg button').forEach(b => b.addEventListener('click', () => {
   save(); applyAll(true);
 }));
 
+$('#resetDemo').addEventListener('click', () => {
+  state.letter = null; state.journal = []; state.today = null; state.objs.delete('envelope'); save();
+  $('#msgs').innerHTML = ''; applyAll(true); showTab(state.tab || 'home', false); toast('Đã làm lại từ đầu.');
+});
+
 /* ---------- boot ---------- */
 function clockText() {
   const d = new Date(), days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
@@ -554,8 +991,9 @@ COATS.forEach(c => ['awake', 'sleep'].forEach(k => { const i = new Image(); i.sr
 $$('[data-obj]').forEach(el => el.style.display = state.objs.has(el.id) ? '' : 'none');
 applyAll(false);
 setCurtains(state.curtains, false);
+showTab(state.tab || 'home', false);
 if (!reduce) gsap.from(['#roomWrap', 'main > *'], { autoAlpha: 0, y: 10, duration: .6, stagger: .08, delay: .1 });
-window.__home = { state, applyAll, setCurtains, L };
+window.__home = { state, applyAll, setCurtains, L, showTab, openWrite, openDeliver, openChat, renderRecord };
 }
 </script>
 </body>
