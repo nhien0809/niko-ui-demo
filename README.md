@@ -1,6 +1,6 @@
 # Niko - bản thử giao diện "Phòng của Niko"
 
-Bản thử giao diện (web) cho ứng dụng Niko. Màn Nhà là góc giường cạnh cửa sổ nhìn ra tán cây, nơi chú mèo Niko ngồi chờ bạn. Màu giao diện lấy từ căn phòng: xanh rêu, gỗ mật ong, vải lanh kem.
+Bản thử giao diện (web) cho ứng dụng Niko. Màn Nhà là góc sofa cạnh cửa sổ nhìn ra tán cây, nơi chú mèo xám vằn Niko nằm chờ bạn. Màu giao diện lấy từ căn phòng: xanh rêu, gỗ mật ong, vải lanh kem.
 
 - Đủ 4 tab: Nhà, Ghi lại (tâm trạng, ghi lại không cần lời, thư gửi mình), Theo dõi (Hành trình, Nhật ký), Cài đặt.
 - "Nói chuyện với Niko" mở khung trò chuyện (câu trả lời mẫu).
@@ -10,12 +10,12 @@ Bản thử giao diện (web) cho ứng dụng Niko. Màn Nhà là góc giườn
 - Trời mưa thì có mưa rơi trên cửa sổ.
 - Chạm vào ô kính để kéo rèm lại hoặc mở ra. Chạm vào Niko để Niko đáp lại bằng một trái tim nhỏ.
 - Nút "Cần giúp ngay" mở thẳng trang hỗ trợ với các đường dây nóng.
-- Bảng "Xem trước" bên cạnh (trên máy tính) để đổi giờ, thời tiết, giao diện sáng/tối, màu lông và đồ trong phòng.
+- Bảng "Xem trước" bên cạnh (trên máy tính) để đổi giờ, thời tiết, giao diện sáng/tối và đồ trong phòng.
 
 Số liệu và lời thoại là dữ liệu mẫu, chưa nối với app. App không thay thế bác sĩ hay chuyên gia tâm lý.
 
 ## Ghi công
 
-- Mèo Niko: ảnh tĩnh xuất từ các mô hình Live2D trong gói "ALL THE CATS" (5 màu lông, mở mắt và nhắm mắt). Xem `assets/CREDITS.md`.
+- Mèo Niko: mèo xám vằn từ gói vector "cute little cat icon isolated" do nhóm cung cấp, đã tách nền và thêm ảnh nhắm mắt. Xem `assets/CREDITS.md`.
 - Căn phòng vẽ bằng SVG, lấy cảm hứng từ một ảnh phòng đọc sách cạnh cửa sổ.
 - [GSAP](https://gsap.com) (giấy phép GreenSock tiêu chuẩn).

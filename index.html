@@ -123,7 +123,7 @@ textarea::placeholder,.field::placeholder{color:var(--text3)}
 .row .v{color:var(--text2);font-size:14px}
 .row .chev{color:var(--text3);font-size:18px}
 .acct{display:flex;align-items:center;gap:14px}
-.acct img{width:52px;height:52px;object-fit:cover;object-position:50% 20%;border-radius:16px;background:var(--sageSoft)}
+.acct img{width:52px;height:52px;object-fit:cover;object-position:50% 50%;border-radius:16px;background:var(--sageSoft)}
 .foot{font-size:13px;color:var(--text3);text-align:center;margin:10px 12px 4px}
 
 /* full-screen sheets: chat, letter writer, letter delivery (SOS still layers above them) */
@@ -136,7 +136,7 @@ textarea::placeholder,.field::placeholder{color:var(--text3)}
 .barBtn:disabled{opacity:.4;cursor:default}
 .sosPill{min-height:36px;padding:0 12px;font-size:14px}
 .who2{display:flex;align-items:center;gap:8px;font-weight:700}
-.who2 img{width:30px;height:30px;object-fit:cover;object-position:50% 18%;border-radius:10px;background:var(--sageSoft)}
+.who2 img{width:30px;height:30px;object-fit:cover;object-position:50% 50%;border-radius:10px;background:var(--sageSoft)}
 .msgs{flex:1;overflow-y:auto;padding:8px 18px 12px;display:flex;flex-direction:column;gap:8px;scrollbar-width:none}
 .msg{max-width:82%;padding:11px 15px;border-radius:20px;font-size:16px;line-height:1.4}
 .msg.niko{background:var(--surface);border:1px solid var(--border);align-self:flex-start;border-bottom-left-radius:6px}
@@ -303,7 +303,7 @@ textarea.paper{border:1px solid var(--border)}
           <path d="M250 202q16 6 32 -2" stroke="#d2a53e" stroke-width="1.4" fill="none" transform="rotate(-7 267 213)"/>
           <rect x="284" y="200" width="46" height="32" rx="9" fill="#87a26a" transform="rotate(6 307 216)"/>
           <!-- Niko: a still picture, awake by day and asleep at night -->
-          <image id="catImg" href="assets/cat-orange-awake.png" x="122" y="158" width="78" height="93" class="hit"><title>Niko</title></image>
+          <image id="catImg" href="assets/cat-niko-awake.png" x="98" y="189" width="152" height="62" class="hit"><title>Niko</title></image>
           <!-- desk corner -->
           <rect x="320" y="236" width="73" height="7" rx="2" fill="url(#deskG)"/><rect x="324" y="243" width="69" height="47" fill="#b07a3e"/><rect x="324" y="243" width="69" height="3" fill="#8f6230" opacity=".5"/>
           <g id="vase"><path d="M330 236c-2-6 0-12 4-14 4 2 6 8 4 14Z" fill="#8a9fae"/><g fill="none" stroke="#6f8a5c" stroke-width="1"><path d="M334 222l-3-12M334 222l2-14M334 222l6-10"/></g><circle cx="331" cy="209" r="2.6" fill="#f2b6a0"/><circle cx="336" cy="207" r="2.4" fill="#f6e2a4"/><circle cx="340" cy="211" r="2.4" fill="#e99a7a"/></g>
@@ -397,7 +397,7 @@ textarea.paper{border:1px solid var(--border)}
     <section class="view" id="v-settings" aria-label="Cài đặt" hidden>
       <div class="scroll">
         <h1 class="title anim">Cài đặt</h1>
-        <div class="card anim acct" style="margin-top:12px"><img id="acctCat" src="assets/cat-orange-awake.png" alt=""><div style="flex:1"><h3>Đang dùng ẩn danh</h3><p style="margin:0;font-size:14px">Liên kết để không mất dữ liệu khi đổi máy.</p></div></div>
+        <div class="card anim acct" style="margin-top:12px"><img id="acctCat" src="assets/cat-niko-face.png" alt=""><div style="flex:1"><h3>Đang dùng ẩn danh</h3><p style="margin:0;font-size:14px">Liên kết để không mất dữ liệu khi đổi máy.</p></div></div>
         <button class="btn2 anim" style="width:100%;margin-bottom:16px" data-proto>Liên kết Google</button>
         <p class="sub anim">Niko và bạn</p>
         <div class="rows anim">
@@ -433,7 +433,7 @@ textarea.paper{border:1px solid var(--border)}
 
     <!-- chat with Niko -->
     <section class="sheet" id="chat" role="dialog" aria-modal="true" aria-label="Trò chuyện với Niko">
-      <div class="sheetbar"><button class="barBtn l" data-close>‹ Nhà</button><span class="who2"><img class="catFace" src="assets/cat-orange-awake.png" alt="">Niko</span><button class="sosPill r" data-sos>Cần giúp ngay</button></div>
+      <div class="sheetbar"><button class="barBtn l" data-close>‹ Nhà</button><span class="who2"><img class="catFace" src="assets/cat-niko-face.png" alt="">Niko</span><button class="sosPill r" data-sos>Cần giúp ngay</button></div>
       <div class="msgs" id="msgs" aria-live="polite"></div>
       <div class="tools" aria-label="Bài tập nhanh"><button data-tool="breath">Bài thở chậm</button><button data-tool="ground">Neo đậu 5-4-3-2-1</button><button data-tool="note">Ghi lại một suy nghĩ</button></div>
       <form class="composer" id="composer"><input class="field" id="chatIn" autocomplete="off" placeholder="Nhắn cho Niko…" aria-label="Nhắn cho Niko"><button class="send" id="chatSend" aria-label="Gửi" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
@@ -454,7 +454,7 @@ textarea.paper{border:1px solid var(--border)}
     <section class="sheet" id="deliver" role="dialog" aria-modal="true" aria-labelledby="dTitle">
       <div class="sheetbar"><span></span><span></span><button class="sosPill r" data-sos>Cần giúp ngay</button></div>
       <div class="deliver" id="dAsk">
-        <img class="catFace" src="assets/cat-orange-awake.png" alt="">
+        <img class="catFace" src="assets/cat-niko-face.png" alt="">
         <svg width="64" height="46" viewBox="0 0 64 46" aria-hidden="true"><rect x="2" y="2" width="60" height="42" rx="5" fill="var(--paper)" stroke="#d9c7aa" stroke-width="2"/><path d="M3 4l29 20L61 4" fill="none" stroke="#d9c7aa" stroke-width="2"/><circle cx="32" cy="24" r="5" fill="#c4705a"/></svg>
         <h2 id="dTitle" style="margin-top:14px">Trước đây bạn viết một lá thư cho chính mình.</h2>
         <p id="dSub">Hôm nay có vẻ là một ngày nặng nề. Niko đi lấy nó ra rồi.</p>
@@ -494,11 +494,10 @@ textarea.paper{border:1px solid var(--border)}
       <button data-v="auto">Giờ thật</button><button data-v="morning">Sáng</button><button data-v="noon">Trưa</button><button data-v="afternoon">Chiều</button><button data-v="evening">Chập tối</button><button data-v="night">Đêm</button></div></fieldset>
     <fieldset><legend>Thời tiết</legend><div class="seg" data-key="weather"><button data-v="sun">Nắng</button><button data-v="rain">Mưa</button></div></fieldset>
     <fieldset><legend>Giao diện</legend><div class="seg" data-key="ui"><button data-v="light">Sáng</button><button data-v="dark">Tối</button></div></fieldset>
-    <fieldset><legend>Màu lông của Niko</legend><div class="seg" data-key="coat"><button data-v="orange">Cam</button><button data-v="brown">Nâu</button><button data-v="grey">Xám</button><button data-v="white">Trắng</button><button data-v="black">Đen</button></div></fieldset>
     <fieldset><legend>Đồ trong phòng (có được từ việc thật)</legend><div class="seg" data-key="objs" data-multi>
       <button data-v="plant">Cây</button><button data-v="leaf">Chiếc lá</button><button data-v="pebble">Viên sỏi</button><button data-v="photo">Tấm ảnh</button><button data-v="shelf">Kệ</button><button data-v="notebook">Sổ trên kệ</button><button data-v="lamp">Đèn</button><button data-v="envelope">Lá thư</button></div></fieldset>
     <button class="btn2" id="resetDemo" style="width:100%;min-height:40px;font-size:14px">Làm lại từ đầu (xoá thư và nhật ký thử)</button>
-    <small>Thử: Ghi lại → Viết một lá thư → Giữ lại, phong bì sẽ hiện trên bàn trong phòng; chọn “Rất tệ” rồi Lưu lại để Niko mang thư ra. Chạm vào ô kính để kéo rèm. Mèo dựng từ gói “ALL THE CATS” (Live2D), xuất thành ảnh tĩnh. Số liệu là dữ liệu mẫu. App không thay thế bác sĩ hay chuyên gia tâm lý.</small>
+    <small>Thử: Ghi lại → Viết một lá thư → Giữ lại, phong bì sẽ hiện trên bàn trong phòng; chọn “Rất tệ” rồi Lưu lại để Niko mang thư ra. Chạm vào ô kính để kéo rèm. Mèo Niko là một bé mèo xám vằn nằm trên sofa, ban đêm nhắm mắt ngủ. Số liệu là dữ liệu mẫu. App không thay thế bác sĩ hay chuyên gia tâm lý.</small>
   </aside>
 </div>
 
@@ -518,10 +517,10 @@ const rr = (a, b) => a + rnd() * (b - a);
 const pick = a => a[Math.floor(rnd() * a.length)];
 
 /* ---------- state ---------- */
-const COATS = ['orange', 'brown', 'grey', 'white', 'black'];
-const state = { time: 'auto', weather: 'sun', ui: 'light', coat: 'orange', objs: new Set(['plant', 'shelf', 'leaf', 'lamp']), curtains: false };
+const COATS = ['niko'];   // one cat: the grey tabby from assets/CREDITS.md
+const state = { time: 'auto', weather: 'sun', ui: 'light', coat: 'niko', objs: new Set(['plant', 'shelf', 'leaf', 'lamp']), curtains: false };
 try { const s = JSON.parse(localStorage.getItem('niko-home-2d') || '{}'); Object.assign(state, s, { objs: new Set(s.objs || [...state.objs]) }); } catch (e) {}
-if (!COATS.includes(state.coat)) state.coat = 'orange';
+if (!COATS.includes(state.coat)) state.coat = 'niko';
 const save = () => { try { localStorage.setItem('niko-home-2d', JSON.stringify({ ...state, objs: [...state.objs] })); } catch (e) {} };
 
 function clockPhase() {
@@ -686,7 +685,7 @@ function applyAll(animate) {
     else img.setAttribute('href', src);
   }
 
-  $$('.catFace, #acctCat').forEach(i => { i.src = `assets/cat-${state.coat}-awake.png`; });
+  $$('.catFace, #acctCat').forEach(i => { i.src = `assets/cat-${state.coat}-face.png`; });
 
   // objects only ever appear: pop in, fade out when switched off in the preview
   if (state.objs.has('notebook')) state.objs.add('shelf');
@@ -725,7 +724,7 @@ function toast(msg) {
 $('#glassHit').addEventListener('click', () => { state.curtains = !state.curtains; save(); setCurtains(state.curtains, true); });
 $('#catImg').addEventListener('click', () => {
   // Niko stays put; a small heart says it noticed you
-  gsap.fromTo('#heart', { attr: { x: 161, y: 162 }, opacity: 0, scale: .4, svgOrigin: '161 162' }, { attr: { y: 148 }, opacity: 1, scale: 1, duration: .45 * D, ease: 'back.out(2)' });
+  gsap.fromTo('#heart', { attr: { x: 205, y: 190 }, opacity: 0, scale: .4, svgOrigin: '205 190' }, { attr: { y: 177 }, opacity: 1, scale: 1, duration: .45 * D, ease: 'back.out(2)' });
   gsap.to('#heart', { opacity: 0, delay: 1.1, duration: .5 });
 });
 $('#later').addEventListener('click', () => setLine('Ừ, không sao. Mình vẫn ở đây.', true));
