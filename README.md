@@ -1,22 +1,17 @@
-# Niko - bản thử giao diện "Phòng của Niko"
+# Niko - bản thử màn Nhà "Phòng của Niko"
 
-Bản thử giao diện (web) cho ứng dụng Niko: căn phòng 3D nhỏ với chú mèo tam thể Niko.
+Bản thử giao diện (web) cho màn Nhà của ứng dụng Niko: góc giường cạnh cửa sổ nhìn ra tán cây, nơi chú mèo Niko ngồi chờ bạn.
 
-- Nhấn giữ trên sàn: Niko chạy lại chỗ bạn.
-- Nhấn giữ vào giường: Niko nhảy lên giường ngủ. Nhấn giữ vào cửa sổ: Niko nhảy lên bàn ngắm trời.
-- Chạm vào Niko: mở khung trò chuyện.
-- Thỉnh thoảng Niko nhảy lên giường cuộn tròn ngủ.
-- Cài đặt → Chế độ hiển thị: xem căn phòng buổi tối.
-- Nắng ngoài cửa sổ đổi theo giờ (sáng, trưa, chiều, chập tối, tối có trăng); Cài đặt → Giờ và thời tiết để xem trước, kể cả trời mưa.
-- Chạm vào rèm hoặc dây kéo để kéo rèm lên, thả xuống.
-- Khi Niko đi vào góc phòng đang khuất (ví dụ lên giường), khung hình trượt theo.
+- Nắng và màu trời đổi theo giờ: sáng, trưa, chiều, chập tối, đêm có trăng (Niko nhắm mắt ngủ, đèn bàn sáng).
+- Trời mưa thì có mưa rơi trên cửa sổ.
+- Chạm vào ô kính để kéo rèm lại hoặc mở ra. Chạm vào Niko để Niko đáp lại bằng một trái tim nhỏ.
+- Nút "Cần giúp ngay" mở thẳng trang hỗ trợ với các đường dây nóng.
+- Bảng "Xem trước" bên cạnh (trên máy tính) để đổi giờ, thời tiết, giao diện sáng/tối, màu lông và đồ trong phòng.
 
-Nếu máy không hiển thị được 3D (WebGL), trang tự dùng căn phòng vẽ tay.
-
-Số liệu và câu trả lời trong bản thử là dữ liệu mẫu, chưa nối với AI.
+Số liệu và lời thoại là dữ liệu mẫu, chưa nối với app. App không thay thế bác sĩ hay chuyên gia tâm lý.
 
 ## Ghi công
 
-- Căn phòng 3D dựa trên ["Tiny Isometric Room"](https://sketchfab.com/3d-models/tiny-isometric-room-6db0b351424141099e30834c6115f40a) của [3DECraft](https://sketchfab.com/3DECraft), giấy phép [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/). Đã giảm kích thước ảnh, gộp bóng đổ vào màu và bỏ bớt lớp ảnh phụ để chạy nhẹ trên điện thoại. Giấy phép gốc: `assets/LICENSE-tiny-isometric-room.txt`.
-- Mèo 3D dựa trên ["Cats - Rigged and Posed"](https://sketchfab.com/3d-models/cats-rigged-and-posed-f38f91b5fa7b43968b8c45d5160b0268) của [Bunnyyyy](https://sketchfab.com/bunnylovesu), giấy phép [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/). Chỉ giữ lại một chú mèo tam thể, chuyển chất liệu và giảm dung lượng ảnh. Giấy phép gốc: `assets/LICENSE-cats-rigged-and-posed.txt`.
-- [three.js](https://threejs.org) (MIT) và [GSAP](https://gsap.com) (giấy phép GreenSock tiêu chuẩn).
+- Mèo Niko: ảnh tĩnh xuất từ các mô hình Live2D trong gói "ALL THE CATS" (5 màu lông, mở mắt và nhắm mắt). Xem `assets/CREDITS.md`.
+- Căn phòng vẽ bằng SVG, lấy cảm hứng từ một ảnh phòng đọc sách cạnh cửa sổ.
+- [GSAP](https://gsap.com) (giấy phép GreenSock tiêu chuẩn).
