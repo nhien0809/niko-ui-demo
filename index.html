@@ -49,8 +49,8 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 #roomWrap{position:relative;flex:none}
 /* Soft edges: the room melts into the page instead of ending on a hard line */
 #roomWrap::before,#roomWrap::after{content:"";position:absolute;left:0;right:0;pointer-events:none;z-index:1}
-#roomWrap::before{top:0;height:14px;background:linear-gradient(var(--bg),transparent)}
-#roomWrap::after{bottom:-1px;height:52px;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 55%,transparent) 55%,var(--bg))}
+#roomWrap::before{top:0;height:8px;background:linear-gradient(var(--bg),transparent)}
+#roomWrap::after{bottom:-1px;height:26px;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 40%,transparent) 50%,var(--bg))}
 #room{display:block;width:100%;height:auto;touch-action:manipulation}
 #room .hit{cursor:pointer}
 
