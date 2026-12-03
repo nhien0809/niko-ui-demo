@@ -47,6 +47,10 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 
 /* room */
 #roomWrap{position:relative;flex:none}
+/* Soft edges: the room melts into the page instead of ending on a hard line */
+#roomWrap::before,#roomWrap::after{content:"";position:absolute;left:0;right:0;pointer-events:none;z-index:1}
+#roomWrap::before{top:0;height:14px;background:linear-gradient(var(--bg),transparent)}
+#roomWrap::after{bottom:-1px;height:52px;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 55%,transparent) 55%,var(--bg))}
 #room{display:block;width:100%;height:auto;touch-action:manipulation}
 #room .hit{cursor:pointer}
 
@@ -123,7 +127,7 @@ textarea::placeholder,.field::placeholder{color:var(--text3)}
 .row .v{color:var(--text2);font-size:14px}
 .row .chev{color:var(--text3);font-size:18px}
 .acct{display:flex;align-items:center;gap:14px}
-.acct img{width:52px;height:52px;object-fit:cover;object-position:50% 50%;border-radius:16px;background:var(--sageSoft)}
+.acct img{width:64px;height:64px;flex:none;border-radius:50%;background:var(--sageSoft);padding:4px}
 .foot{font-size:13px;color:var(--text3);text-align:center;margin:10px 12px 4px}
 
 /* full-screen sheets: chat, letter writer, letter delivery (SOS still layers above them) */
@@ -152,8 +156,11 @@ textarea::placeholder,.field::placeholder{color:var(--text3)}
 .prompts{display:flex;flex-direction:column;gap:6px;margin:12px 0}
 .prompts button{text-align:left;min-height:44px;padding:8px 14px;border-radius:14px;background:var(--surface);border:1px dashed var(--border);color:var(--text2);font-size:15px}
 /* ruled letter paper; lines start after the top padding so each one sits under a line of text */
-.paper{background:var(--paper);background-image:repeating-linear-gradient(transparent 0 31px,var(--paperLine) 31px 32px);background-position:0 12px;background-attachment:local;border-radius:18px;padding:12px 18px;min-height:240px;line-height:32px;font-family:inherit;font-size:17px;color:var(--text)}
-textarea.paper{border:1px solid var(--border)}
+/* Note paper: rounded card, ruled lines inset from the edges, each line of text sits just above a rule */
+.paper{background:var(--paper);border:1px solid var(--border);border-radius:22px;padding:18px 22px 24px;width:100%;text-align:left}
+.lined{font-family:inherit;font-size:17px;line-height:42px;color:var(--text);white-space:pre-wrap;background-image:repeating-linear-gradient(to bottom,transparent 0 41px,var(--paperLine) 41px 42px);background-position:0 -6px}
+textarea.paper{display:block;min-height:300px;resize:none;background:repeating-linear-gradient(to bottom,transparent 0 41px,var(--paperLine) 41px 42px) 0 -6px content-box local,var(--paper)}
+.paper .pDate{margin:0;font-size:14px;font-weight:700;line-height:1.4;color:var(--text2)}
 .privacy{display:flex;gap:8px;font-size:13px;color:var(--text2);margin-top:12px}
 .deliver{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 28px 34px;overflow-y:auto}
 .deliver img{width:120px;height:auto;margin:6px 0 8px}
@@ -161,7 +168,8 @@ textarea.paper{border:1px solid var(--border)}
 .deliver p{color:var(--text2);margin:0 0 22px}
 .deliver .btn{width:100%}
 .deliver[hidden]{display:none}
-.readBox{width:100%;text-align:left;white-space:pre-wrap;margin-bottom:10px}
+.readBox{margin-bottom:14px}
+.hugCat{width:132px!important;height:132px!important;border-radius:50%;background:var(--sageSoft);padding:8px}
 
 /* SOS sheet: opens straight to the hotlines, nothing in front of them */
 #dim{position:absolute;inset:0;background:rgba(20,16,12,.32);opacity:0;visibility:hidden;z-index:5}
@@ -397,7 +405,7 @@ textarea.paper{border:1px solid var(--border)}
     <section class="view" id="v-settings" aria-label="Cài đặt" hidden>
       <div class="scroll">
         <h1 class="title anim">Cài đặt</h1>
-        <div class="card anim acct" style="margin-top:12px"><img id="acctCat" src="assets/cat-niko-face.png" alt=""><div style="flex:1"><h3>Đang dùng ẩn danh</h3><p style="margin:0;font-size:14px">Liên kết để không mất dữ liệu khi đổi máy.</p></div></div>
+        <div class="card anim acct" style="margin-top:12px"><img id="acctCat" src="assets/cat-niko-letter.png" alt=""><div style="flex:1"><h3>Đang dùng ẩn danh</h3><p style="margin:0;font-size:14px">Liên kết để không mất dữ liệu khi đổi máy.</p></div></div>
         <button class="btn2 anim" style="width:100%;margin-bottom:16px" data-proto>Liên kết Google</button>
         <p class="sub anim">Niko và bạn</p>
         <div class="rows anim">
@@ -445,7 +453,7 @@ textarea.paper{border:1px solid var(--border)}
       <div class="wbody">
         <p class="lead" style="margin:4px 0 0">Bạn của bạn ở tương lai sẽ đọc cái này vào một ngày nặng nề.</p>
         <div class="prompts" aria-label="Gợi ý"><button>Điều hôm nay mình biết ơn…</button><button>Việc từng giúp mình thấy nhẹ hơn…</button><button>Người mình có thể nhắn…</button></div>
-        <textarea class="paper" id="lText" rows="8" placeholder="Gửi mình của một ngày khó,"></textarea>
+        <textarea class="paper lined" id="lText" rows="8" placeholder="Gửi mình của một ngày khó,"></textarea>
         <p class="privacy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none;margin-top:2px"><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Chỉ mình bạn đọc được thư này. Niko không đọc, không dùng nó để trả lời chat.</p>
       </div>
     </section>
@@ -454,16 +462,14 @@ textarea.paper{border:1px solid var(--border)}
     <section class="sheet" id="deliver" role="dialog" aria-modal="true" aria-labelledby="dTitle">
       <div class="sheetbar"><span></span><span></span><button class="sosPill r" data-sos>Cần giúp ngay</button></div>
       <div class="deliver" id="dAsk">
-        <img class="catFace" src="assets/cat-niko-face.png" alt="">
-        <svg width="64" height="46" viewBox="0 0 64 46" aria-hidden="true"><rect x="2" y="2" width="60" height="42" rx="5" fill="var(--paper)" stroke="#d9c7aa" stroke-width="2"/><path d="M3 4l29 20L61 4" fill="none" stroke="#d9c7aa" stroke-width="2"/><circle cx="32" cy="24" r="5" fill="#c4705a"/></svg>
+        <img class="hugCat" src="assets/cat-niko-letter.png" alt="">
         <h2 id="dTitle" style="margin-top:14px">Trước đây bạn viết một lá thư cho chính mình.</h2>
         <p id="dSub">Hôm nay có vẻ là một ngày nặng nề. Niko đi lấy nó ra rồi.</p>
         <button class="btn" id="dRead">Đọc bây giờ</button>
         <button class="btn ghost" id="dLater" style="width:100%">Chưa đọc - để nó đợi tiếp</button>
       </div>
       <div class="deliver" id="dShow" hidden>
-        <p id="dDate" style="margin:6px 0 10px">Bạn viết ngày …</p>
-        <div class="paper readBox" id="dText"></div>
+        <div class="paper readBox"><p class="pDate" id="dDate"></p><div class="lined" id="dText"></div></div>
         <p class="small" style="margin:0 0 18px">Lá thư vẫn nằm trên bàn trong phòng, đọc lại lúc nào cũng được.</p>
         <button class="btn" id="dDone">Xong</button>
       </div>
@@ -685,7 +691,7 @@ function applyAll(animate) {
     else img.setAttribute('href', src);
   }
 
-  $$('.catFace, #acctCat').forEach(i => { i.src = `assets/cat-${state.coat}-face.png`; });
+  $$('.catFace').forEach(i => { i.src = `assets/cat-${state.coat}-face.png`; });
 
   // objects only ever appear: pop in, fade out when switched off in the preview
   if (state.objs.has('notebook')) state.objs.add('shelf');
@@ -864,6 +870,7 @@ function glowEnvelope() {
   if (reduce) { gsap.set('#envGlow', { opacity: .5 }); gsap.to('#envGlow', { opacity: 0, delay: 2 }); return; }
   gsap.timeline({ delay: .3 }).to('#envGlow', { opacity: .9, duration: .6, ease: 'sine.inOut', repeat: 3, yoyo: true }).to('#envGlow', { opacity: 0, duration: .8 });
 }
+function longDay(t) { const d = new Date(t); return `${['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'][d.getDay()]}, ${fmtDay(t)}`; }
 function fmtDay(t) { const d = new Date(t); return `${d.getDate()} tháng ${d.getMonth() + 1}`; }
 function openDeliver(reason) {
   if (!state.letter) return;
@@ -875,7 +882,7 @@ function openDeliver(reason) {
 $('#envelope').addEventListener('click', () => openDeliver('room'));
 $('#dLater').addEventListener('click', () => { closeSheet('#deliver'); toast('Lá thư vẫn đợi trên bàn.'); });
 $('#dRead').addEventListener('click', () => {
-  $('#dDate').textContent = `Bạn viết ngày ${fmtDay(state.letter.at)}`;
+  $('#dDate').textContent = longDay(state.letter.at);
   $('#dText').textContent = state.letter.text;
   if (reduce) { $('#dAsk').hidden = true; $('#dShow').hidden = false; return; }
   gsap.to('#dAsk', { autoAlpha: 0, y: -8, duration: .2, onComplete: () => {
